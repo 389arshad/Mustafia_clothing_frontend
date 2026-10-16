@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { SHADE_CATALOG, GARMENTS } from "../data/garments";
 import { ShopLocationMap } from "../components/ShopLocationMap";
+import {
+  DUPATTA_COLLECTION,
+  BRA_COLLECTION,
+  PANTIES_COLLECTION,
+} from '../data/showCaseData';
+import { SidewayScrollSection } from '../components/SidewayScrollSection.jsx';
+import { ShowcaseProductModal } from "../components/ShowcaseProductModel.jsx";
+
 export const HomeScreen = ({
   onNavigateToCollection,
   onNavigateToAbout,
@@ -19,6 +27,16 @@ export const HomeScreen = ({
       setIsFading(false);
     }, 150);
   };
+
+ // Modal state
+  const [selectedShowcaseProduct, setSelectedShowcaseProduct] = useState(null);
+  const [isShowcaseModalOpen, setIsShowcaseModalOpen] = useState(false);
+
+  const handleOpenShowcaseProduct = (product) => {
+    setSelectedShowcaseProduct(product);
+    setIsShowcaseModalOpen(true);
+  };
+
   return <div className="flex flex-col w-full bg-[#ebffe5]">
       {
     /* Top Atmospheric Banner & Hero Lookbook Intro */
@@ -189,7 +207,7 @@ export const HomeScreen = ({
           {
     /* Section Header */
   }
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 lg:mb-16 gap-6">
+          <div className="flex flex-col forHomePageSectionHeader:items-center md:justify-start md:flex-row md:items-end justify-between  mb-12 lg:mb-16 gap-6">
             <div>
               <div className="flex items-center gap-2 text-[#006c00] font-label-md mb-2">
                 <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
@@ -214,7 +232,7 @@ export const HomeScreen = ({
           {
     /* 4 Core Showcase Cards */
   }
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 justify-items-center">
             {
     /* Card 1 */
   }
@@ -241,12 +259,20 @@ export const HomeScreen = ({
                   </p>
                 </div>
                 <div className="pt-2 flex items-center justify-between border-t border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b]">कला: चंदेरी, म.प्र.</span>
-                  <button
+                <div className="flex flex-row lg:flex-col  gap-2 item-center gap-3">
+                   <span className="font-label-sm text-[#48624b]">उपलब्ध रंग</span>
+                   <div className="flex flex-row gap-2">
+                      <span className="h-[14px] w-[14px] rounded-full bg-red-500"></span>
+                      <span className="h-[14px] w-[14px] rounded-full bg-blue-500"></span>
+                      <span className="h-[14px] w-[14px] rounded-full bg-green-500"></span>
+                      <span className="h-[14px] w-[14px] rounded-full bg-yellow-500"></span>
+                   </div>
+                </div>
+                 <button
     onClick={() => onOpenGarmentModal(GARMENTS[0])}
-    className="inline-flex items-center gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
+    className="inline-flex items-center lg:self-end gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
   >
-                    <span>विवरण देखें</span>
+                    <span className="">विवरण देखें</span>
                     <span className="material-symbols-outlined text-[16px]">north_east</span>
                   </button>
                 </div>
@@ -279,10 +305,18 @@ export const HomeScreen = ({
                   </p>
                 </div>
                 <div className="pt-2 flex items-center justify-between border-t border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b]">कला: बंगाल लिनन</span>
+                  <div className="flex flex-row lg:flex-col  gap-2 item-center gap-3">
+                    <span className="font-label-sm text-[#48624b]">उपलब्ध रंग</span>
+                    <div className="flex flex-row gap-2">
+                        <span className="h-[14px] w-[14px] rounded-full bg-red-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-blue-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-green-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-yellow-500"></span>
+                    </div>
+                   </div>
                   <button
     onClick={() => onOpenGarmentModal(GARMENTS[1])}
-    className="inline-flex items-center gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
+    className="inline-flex items-center lg:self-end  gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
   >
                     <span>विवरण देखें</span>
                     <span className="material-symbols-outlined text-[16px]">north_east</span>
@@ -317,10 +351,18 @@ export const HomeScreen = ({
                   </p>
                 </div>
                 <div className="pt-2 flex items-center justify-between border-t border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b]">कला: बनारसी काढ़वा</span>
+                 <div className="flex flex-row lg:flex-col  gap-2 item-center gap-3">
+                    <span className="font-label-sm text-[#48624b]">उपलब्ध रंग</span>
+                    <div className="flex flex-row gap-2">
+                        <span className="h-[14px] w-[14px] rounded-full bg-red-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-blue-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-green-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-yellow-500"></span>
+                    </div>
+                  </div>
                   <button
     onClick={() => onOpenGarmentModal(GARMENTS[2])}
-    className="inline-flex items-center gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
+    className="inline-flex items-center lg:self-end  gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
   >
                     <span>विवरण देखें</span>
                     <span className="material-symbols-outlined text-[16px]">north_east</span>
@@ -355,10 +397,18 @@ export const HomeScreen = ({
                   </p>
                 </div>
                 <div className="pt-2 flex items-center justify-between border-t border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b]">कला: अजरक ब्लॉक प्रिंट</span>
+                 <div className="flex flex-row lg:flex-col gap-2 item-center gap-3">
+                    <span className="font-label-sm text-[#48624b]">उपलब्ध रंग</span>
+                    <div className="flex flex-row gap-2">
+                        <span className="h-[14px] w-[14px] rounded-full bg-red-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-blue-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-green-500"></span>
+                        <span className="h-[14px] w-[14px] rounded-full bg-yellow-500"></span>
+                    </div>
+                  </div>
                   <button
     onClick={() => onOpenGarmentModal(GARMENTS[4])}
-    className="inline-flex items-center gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
+    className="inline-flex items-center lg:self-end  gap-1.5 text-[#006c00] font-label-md font-semibold hover:underline underline-offset-4"
   >
                     <span>विवरण देखें</span>
                     <span className="material-symbols-outlined text-[16px]">north_east</span>
@@ -369,31 +419,87 @@ export const HomeScreen = ({
           </div>
         </div>
       </section>
+      <section>
+          <SidewayScrollSection
+          id="dupatta-section"
+          badgeText="हथकरघा दुपट्टा संग्रह"
+          badgeIcon="dry_cleaning"
+          title="दुपट्टा संकलन: 2.5 मीटर का राजसी पल्ला"
+          subtitle="चंदेरी, बनारसी, ऑर्गेंज़ा व कलमकारी सिल्क की अनुपम छटा"
+          // description="पारंपरिक सूट, अनारकली और लहंगों के साथ शालीनता बढ़ाने वाले शुद्ध हथकरघा दुपट्टे। तीर के निशान या उंगली से दोनों तरफ साइड-वे स्क्रॉल करके संपूर्ण संकलन देखें।"
+          products={DUPATTA_COLLECTION}
+          bgGradient="bg-white"
+          onOpenProductModal={handleOpenShowcaseProduct}
+          onOpenBookingModal={(title) => onOpenBookingModal?.(title)}
+        />
 
+          {/* ========================================================
+              2. LADIES BRA SIDEWAY SCROLL SHOWCASE (ब्रा संकलन)
+              ======================================================== */}
+          <SidewayScrollSection
+            id="bra-section"
+            badgeText="लेडीज ब्रा संकलन • इंटिमेट कम्फर्ट"
+            badgeIcon="favorite"
+            title="ब्रा संकलन: शुद्ध आराम व प्राकृतिक सहारा"
+            subtitle="200% वायर-फ्री, सांस लेने योग्य ऑर्गेनिक कॉटन व सीमलेस"
+            // description="संवेदनशील भारतीय त्वचा के लिए शून्य खिंचाव और पूरे दिन असहजता से मुक्ति। शुद्ध सूती, टी-शर्ट सीमलेस, और लाउंज ब्रॅलेट्स का विशेष अलग संग्रह।"
+            products={BRA_COLLECTION}
+            bgGradient="bg-[#f7fcf5]"
+            onOpenProductModal={handleOpenShowcaseProduct}
+            onOpenBookingModal={(title) => onOpenBookingModal?.(title)}
+          />
+
+          {/* ========================================================
+              3. LADIES PANTIES SIDEWAY SCROLL SHOWCASE (पैंटीज़ संकलन)
+              ======================================================== */}
+          <SidewayScrollSection
+            id="panties-section"
+            badgeText="लेडीज पैंटीज़ संकलन • दैनिक शालीनता"
+            badgeIcon="health_and_safety"
+            title="पैंटीज़ संकलन: सीमलेस, बैम्बू कॉटन व ब्रीथेबल ब्रीफ्स"
+            subtitle="200% प्योर कॉटन गसेट • नो-पैंटी-लाइन • फेदर-सॉफ्ट वेस्टबैंड"
+            // description="दिनभर की ताजगी और कोमलता के लिए। हिपस्टर, एंटी-चेफिंग बॉय शॉर्ट्स, और हाई-वेस्ट जेंटल टमी स्मूथिंग पैंटीज़ - ब्रा और पैंटी दोनों अलग-अलग समर्पित श्रेणियों में।"
+            products={PANTIES_COLLECTION}
+            bgGradient="bg-white"
+            onOpenProductModal={handleOpenShowcaseProduct}
+            onOpenBookingModal={(title) => onOpenBookingModal?.(title)}
+          />
+
+          {/* (Your existing customer reviews & shop location map follow here) */}
+
+          {/* Global Interactive Showcase Product Modal */}
+          <ShowcaseProductModal
+            product={selectedShowcaseProduct}
+            isOpen={isShowcaseModalOpen}
+            onClose={() => setIsShowcaseModalOpen(false)}
+            onOpenBookingModal={(title) => {
+              setIsShowcaseModalOpen(false);
+              onOpenBookingModal?.(title);
+            }}
+          />
+      </section>
       {
     /* Interactive 'रंगों की विविधता' (Color Symphony Showcase) */
   }
       <section className="w-full max-sm:px-2 sm:px-4 py-16 lg:py-24 bg-[#ebffe5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
           <div className="bg-white rounded-2xl p-6 sm:p-10 lg:p-14 shadow-sm border border-[#bdcbb5]/40">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-9 gap-10 lg:gap-14 items-center">
               {
     /* Text & Dynamic Swatch Controls */
   }
               <div className="lg:col-span-5 flex flex-col gap-6">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b8f0c2]/50 text-[#006c00] w-fit">
                   <span className="material-symbols-outlined text-[16px]">palette</span>
-                  <span className="font-label-sm font-semibold">प्राकृतिक रंगशाला</span>
+                  <span className="font-label-sm font-semibold">प्राकृतिक सुंदरता</span>
                 </div>
 
                 <div>
                   <h2 className="font-headline-xl text-[#0c200d] font-semibold tracking-tight text-[26px] sm:text-[32px]">
-                    रंगों की विविधता: प्राकृतिक रंग राग
+                    हर रंग में बसे भारतीय परंपरा के रंग
                   </h2>
                   <p className="font-body-md text-[#3e4a39] mt-3 leading-relaxed">
-                    हमारे वस्त्र कृत्रिम रसायनों से अछूते हैं। प्रत्येक परिधान को पेड़ की छाल, फूलों,
-                    पत्तियों और प्राकृतिक मिट्टी के अर्क से रंगा जाता है। नीचे दिए गए रंग पैलेट को चुनकर
-                    वस्त्र का स्वरूप देखें:
+                    हमारे खूबसूरत परिधानों के साथ अपनाएँ परंपरा और आधुनिकता का अनूठा संगम। आकर्षक रंगों, बेहतरीन कपड़ों और शानदार कारीगरी से सजे कलेक्शन में पाएँ अपने अंदाज़ की नई पहचान।
                   </p>
                 </div>
 
@@ -402,7 +508,7 @@ export const HomeScreen = ({
   }
                 <div className="flex flex-col gap-3 pt-1">
                   <span className="font-label-md text-[#0c200d] font-semibold">
-                    प्राकृतिक रंग चुनें (Click to Preview):
+                    अपना पसंदीदा रंग चुनें (प्रीव्यू के लिए क्लिक करें):
                   </span>
                   <div className="flex flex-wrap items-center gap-4">
                     {
@@ -525,9 +631,9 @@ export const HomeScreen = ({
               {
     /* Dynamic Lookbook Visual Stage */
   }
-              <div className="lg:col-span-7">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-                  <div className="sm:col-span-7">
+              <div className="lg:col-span-5 lg:col-start-6">
+                <div className="grid grid-cols-1 sm:grid-cols-9 gap-6 justify-items-center">
+                  <div className="sm:col-span-7 sm:col-start-2">
                     <div className="relative rounded-2xl overflow-hidden shadow-lg bg-[#dcf5d6] aspect-[3/4] border border-[#bdcbb5]/30">
                       <img
     className={`w-full h-full object-cover transition-opacity duration-300 ${isFading ? "opacity-30" : "opacity-100"}`}
@@ -548,7 +654,7 @@ export const HomeScreen = ({
                   {
     /* Color Palette Origin Details */
   }
-                  <div className="sm:col-span-5 flex flex-col gap-3.5">
+                  {/* <div className="sm:col-span-5 flex flex-col gap-3.5">
                     <div className="p-4 rounded-xl bg-[#e1fbdc]/60 border border-[#bdcbb5]/30">
                       <span className="font-label-sm text-[#48624b] uppercase font-semibold">
                         रंग स्रोत
@@ -584,7 +690,7 @@ export const HomeScreen = ({
                         संवेदनशील त्वचा के लिए पूर्णतः हितकारी।
                       </p>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>

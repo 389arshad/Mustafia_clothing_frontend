@@ -72,6 +72,25 @@ export const Header = ({
   >
               स्टोर व संपर्क
             </a>
+            <a
+              href="#dupatta-section"
+              onClick={() => {
+                document.getElementById('dupatta-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="text-[#3e4a39] hover:text-[#006c00] transition-colors font-medium text-[15px]"
+            >
+              दुपट्टा
+            </a>
+
+            <a
+              href="#bra-section"
+              onClick={() => {
+                document.getElementById('bra-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="text-[#3e4a39] hover:text-[#006c00] transition-colors font-medium text-[15px]"
+            >
+              ब्रा व पैंटीज़
+            </a>
           </nav>
 
           {

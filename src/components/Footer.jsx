@@ -13,8 +13,7 @@ export const Footer = ({ onSelectCategory, onOpenExportModal }) => {
               </span>
             </div>
             <p className="font-body-sm text-[#3e4a39] leading-relaxed">
-              वान्या भारतीय पारंपरिक हथकरघा, शुद्ध खादी एवं नैसर्गिक रेशम की शालीनता का एक समकालीन उत्सव
-              है। प्रत्येक वस्त्र हमारे कारीगरों की निष्ठा और कलात्मक विरासत का सजीव प्रमाण है।
+             भारतीय परंपरा और आधुनिक अंदाज़ का खूबसूरत संगम। मुस्तफाई कलेक्शन में पाएं आकर्षक डिज़ाइन, बेहतरीन कपड़े और हर खास मौके के लिए शानदार परिधान।
             </p>
           </div>
 
@@ -98,10 +97,16 @@ export const Footer = ({ onSelectCategory, onOpenExportModal }) => {
           </div>
         </div>
 
-        <div className="mt-16 pt-8 border-t border-[#bdcbb5]/40 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mt-16 mb-[30px] lg:mb-0 pt-8 border-t border-[#bdcbb5]/40 flex flex-col items-center justify-between gap-4">
           <p className="font-body-sm text-[#3e4a39] text-center md:text-left">
-            © 2026 मुस्तफाई (मुस्तफाई कलेक्शन). सर्वाधिकार सुरक्षित। केवल कलात्मक वस्त्र प्रदर्शनी।
+            © 2026 मुस्तफाई (मुस्तफाई कलेक्शन). सर्वाधिकार सुरक्षित। केवल कलात्मक वस्त्र प्रदर्शनी। 
           </p>
+          <div>
+            <p>Design & Developed by <a  href="https://www.arshadkhan.dev"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="font-semibold text-green-700 underline underline-offset-4 decoration-green-700/50 hover:text-green-900 hover:decoration-green-900 transition-colors duration-200">Arshad khan</a></p>
+          </div>
           {/* <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             {onOpenExportModal && <button
     onClick={onOpenExportModal}

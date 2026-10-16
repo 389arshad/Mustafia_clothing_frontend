@@ -1,5 +1,13 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { GARMENTS } from "../data/garments";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import {
+  DUPATTA_COLLECTION,
+  BRA_COLLECTION,
+  PANTIES_COLLECTION,
+} from '../data/showCaseData';
+import { SidewayScrollSection } from '../components/SidewayScrollSection.jsx';
+import { ShowcaseProductModal } from "../components/ShowcaseProductModel.jsx";
 export const CollectionScreen = ({
   onSelectGarment,
   onOpenBookingModal,
@@ -10,6 +18,11 @@ export const CollectionScreen = ({
   const [selectedOccasion, setSelectedOccasion] = useState("all");
   const [selectedFabric, setSelectedFabric] = useState("all");
   const [selectedColor, setSelectedColor] = useState("all");
+  const [openColorOption, setOpenColorOption] = useState(false);
+  const [screenWidth, setScreenWidth] = useState(1480);
+  const [displayDropDownAndUpIcons, setDisplayDropDownAndUpIcons] = useState(true);
+  const [isWidthSet, setIsWidthSet] = useState(false);
+
   const filteredGarments = useMemo(() => {
     return GARMENTS.filter((garment) => {
       const query = searchQuery.toLowerCase().trim();
@@ -33,6 +46,38 @@ export const CollectionScreen = ({
     setSelectedFabric("all");
     setSelectedColor("all");
   };
+
+  // getting screenwidth
+  window.addEventListener("resize", () => {
+    setScreenWidth(() => window.innerWidth);
+});
+  
+  //applying changes when screenwidth is 540px
+  useEffect(() => {
+    console.log(screenWidth);
+    if(screenWidth <= 540 && !isWidthSet){
+      setOpenColorOption(true);
+      setDisplayDropDownAndUpIcons(false);
+      setIsWidthSet(() => true);
+      // console.log(screenWidth);
+    }
+
+    if(screenWidth > 540 && isWidthSet){
+      setOpenColorOption(() => false);
+      setDisplayDropDownAndUpIcons(() => true)
+      setIsWidthSet(() => false);
+    }
+  },[screenWidth, isWidthSet]);
+
+ // Modal state
+  const [selectedShowcaseProduct, setSelectedShowcaseProduct] = useState(null);
+  const [isShowcaseModalOpen, setIsShowcaseModalOpen] = useState(false);
+  
+  const handleOpenShowcaseProduct = (product) => {
+    setSelectedShowcaseProduct(product);
+    setIsShowcaseModalOpen(true);
+  };
+
   return <div className="flex flex-col w-full bg-[#ebffe5]">
       {
     /* Top Curatorial Banner / Intro */
@@ -75,8 +120,8 @@ export const CollectionScreen = ({
       {
     /* Interactive Filter & Archive Search Bar */
   }
-      <section className="sticky top-16 lg:top-20 z-40 w-full bg-white/95 backdrop-blur-md py-4 sm:py-5 shadow-xs border-b border-[#bdcbb5]/30">
-        <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-12 flex flex-col gap-4">
+      <section className="sticky forsmallscreen:flex forsmallscreen:flex-row forsmallscreen:item-start top-16 lg:top-20 z-40 w-full bg-white/95 backdrop-blur-md py-4 sm:py-5 shadow-xs border-b border-[#bdcbb5]/30">
+        <div className="max-w-7xl sm:ml-[6px] md:ml-[32px] mr-auto px-6 sm:px-6 lg:px-12 flex flex-col gap-4">
           {
     /* Primary Controls Row: Search & Occasion */
   }
@@ -128,7 +173,7 @@ export const CollectionScreen = ({
           {
     /* Secondary Filters: Fabric & Color Palettes */
   }
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-3 border-t border-[#bdcbb5]/30">
+         {openColorOption && <div className="flex flex-col md:flex-row xl:flex-row md:items-center justify-between gap-4 pt-3 border-t border-[#bdcbb5]/30">
             {
     /* Fabric Chips */
   }
@@ -200,8 +245,15 @@ export const CollectionScreen = ({
     title="श्वेत-हाथीदांत"
   />
             </div>
+          </div>}
+          <div>
           </div>
         </div>
+          {displayDropDownAndUpIcons && <div className="flex flex-col justify-end mr-[40px] mb-[15px] md:mr-[74px] md:mb-[20px]">
+            <button onClick={() => setOpenColorOption((e) => !e)}>
+             {openColorOption ? <ChevronUp size={22}/> : <ChevronDown size={22}/>}
+            </button>
+          </div>}
       </section>
 
       {
@@ -319,7 +371,66 @@ export const CollectionScreen = ({
   )}
         </div>
       </section>
+      <section>
+         <SidewayScrollSection
+                id="dupatta-section"
+                badgeText="हथकरघा दुपट्टा संग्रह"
+                badgeIcon="dry_cleaning"
+                title="दुपट्टा संकलन: 2.5 मीटर का राजसी पल्ला"
+                subtitle="चंदेरी, बनारसी, ऑर्गेंज़ा व कलमकारी सिल्क की अनुपम छटा"
+                // description="पारंपरिक सूट, अनारकली और लहंगों के साथ शालीनता बढ़ाने वाले शुद्ध हथकरघा दुपट्टे। तीर के निशान या उंगली से दोनों तरफ साइड-वे स्क्रॉल करके संपूर्ण संकलन देखें।"
+                products={DUPATTA_COLLECTION}
+                bgGradient="bg-white"
+                onOpenProductModal={handleOpenShowcaseProduct}
+                onOpenBookingModal={(title) => onOpenBookingModal?.(title)}
+              />
+        
+              {/* ========================================================
+                  2. LADIES BRA SIDEWAY SCROLL SHOWCASE (ब्रा संकलन)
+                  ======================================================== */}
+              <SidewayScrollSection
+                id="bra-section"
+                badgeText="लेडीज ब्रा संकलन • इंटिमेट कम्फर्ट"
+                badgeIcon="favorite"
+                title="ब्रा संकलन: शुद्ध आराम व प्राकृतिक सहारा"
+                subtitle="200% वायर-फ्री, सांस लेने योग्य ऑर्गेनिक कॉटन व सीमलेस"
+                // description="संवेदनशील भारतीय त्वचा के लिए शून्य खिंचाव और पूरे दिन असहजता से मुक्ति। शुद्ध सूती, टी-शर्ट सीमलेस, और लाउंज ब्रॅलेट्स का विशेष अलग संग्रह।"
+                products={BRA_COLLECTION}
+                bgGradient="bg-[#f7fcf5]"
+                onOpenProductModal={handleOpenShowcaseProduct}
+                onOpenBookingModal={(title) => onOpenBookingModal?.(title)}
+              />
+        
+              {/* ========================================================
+                  3. LADIES PANTIES SIDEWAY SCROLL SHOWCASE (पैंटीज़ संकलन)
+                  ======================================================== */}
+              <SidewayScrollSection
+                id="panties-section"
+                badgeText="लेडीज पैंटीज़ संकलन • दैनिक शालीनता"
+                badgeIcon="health_and_safety"
+                title="पैंटीज़ संकलन: सीमलेस, बैम्बू कॉटन व ब्रीथेबल ब्रीफ्स"
+                subtitle="200% प्योर कॉटन गसेट • नो-पैंटी-लाइन • फेदर-सॉफ्ट वेस्टबैंड"
+                // description="दिनभर की ताजगी और कोमलता के लिए। हिपस्टर, एंटी-चेफिंग बॉय शॉर्ट्स, और हाई-वेस्ट जेंटल टमी स्मूथिंग पैंटीज़ - ब्रा और पैंटी दोनों अलग-अलग समर्पित श्रेणियों में।"
+                products={PANTIES_COLLECTION}
+                bgGradient="bg-white"
+                onOpenProductModal={handleOpenShowcaseProduct}
+                onOpenBookingModal={(title) => onOpenBookingModal?.(title)}
+              />
+        
+              {/* (Your existing customer reviews & shop location map follow here) */}
+        
+              {/* Global Interactive Showcase Product Modal */}
+              <ShowcaseProductModal
+                product={selectedShowcaseProduct}
+                isOpen={isShowcaseModalOpen}
+                onClose={() => setIsShowcaseModalOpen(false)}
+                onOpenBookingModal={(title) => {
+                  setIsShowcaseModalOpen(false);
+                  onOpenBookingModal?.(title);
+                }}
+              />
 
+      </section>
       {
     /* Atelier Special Limited Edition Banner */
   }

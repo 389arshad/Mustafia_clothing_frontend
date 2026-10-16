@@ -71,20 +71,27 @@
 }
 
 /* Laptops */
-@media (max-width: 1024px) {
+/* @media (max-width: 1024px) {
   html {
     font-size: 14px;
   }
-}
+} */
 
 /* Tablets */
-@media (max-width: 640px) {
+/* @media (max-width: 640px) {
   html {
     font-size: 14px;
   }
+} */
+
+/*custom break point*/
+@theme {
+  --breakpoint-forsmallscreen: 480px;
+  --breakpoint-forHomePageSectionHeader: 580px;
+
+  /* --breakpoint-tablet: 900px;
+  --breakpoint-laptop: 1100px; */
 }
-
-
 
 /* Typography tokens used across all screens */
 @layer utilities {
@@ -153,7 +160,7 @@
   }
 
   .font-label-sm {
-    font-size: 0.6875rem;
+    font-size: 0.7rem;
     line-height: 1.3;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -167,4 +174,27 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+/* Stylish horizontal scrollbar */
+.stylish-horizontal-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+.stylish-horizontal-scrollbar::-webkit-scrollbar-track {
+  background: rgba(189, 203, 181, 0.25);
+  border-radius: 9999px;
+  margin: 0 24px;
+}
+.stylish-horizontal-scrollbar::-webkit-scrollbar-thumb {
+  background: #006c00;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.stylish-horizontal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #008800;
+  background-clip: content-box;
+}
+.stylish-horizontal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #006c00 rgba(189, 203, 181, 0.25);
 }

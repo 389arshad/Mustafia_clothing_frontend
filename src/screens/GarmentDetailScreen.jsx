@@ -70,18 +70,18 @@ export const GarmentDetailScreen = ({
               {
     /* Handloom Authenticity Floating Badge */
   }
-              <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-xs flex items-center gap-1.5 text-[#006c00] font-label-md text-xs sm:text-sm font-semibold border border-[#bdcbb5]/30">
+              {/* <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-xs flex items-center gap-1.5 text-[#006c00] font-label-md text-xs sm:text-sm font-semibold border border-[#bdcbb5]/30">
                 <span className="material-symbols-outlined text-[#006c00] text-[18px]">verified</span>
                 <span>100% शुद्ध हाथ की कताई</span>
-              </div>
+              </div> */}
 
               {
     /* Natural Dye Floating Badge */
   }
-              <div className="absolute top-4 right-4 bg-[#b8f0c2]/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-xs flex items-center gap-1 text-[#1e502f] font-label-sm text-xs font-semibold">
+              {/* <div className="absolute top-4 right-4 bg-[#b8f0c2]/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-xs flex items-center gap-1 text-[#1e502f] font-label-sm text-xs font-semibold">
                 <span className="material-symbols-outlined text-[16px]">eco</span>
                 <span>प्राकृतिक वनस्पति रंग</span>
-              </div>
+              </div> */}
 
               {
     /* Zoom & Inspect Trigger Button */
@@ -122,7 +122,7 @@ export const GarmentDetailScreen = ({
             {
     /* Artisan Proof Bar */
   }
-            <div className="p-4 rounded-xl bg-[#e1fbdc]/60 flex items-center justify-between gap-4 border border-[#bdcbb5]/30">
+            {/* <div className="p-4 rounded-xl bg-[#e1fbdc]/60 flex items-center justify-between gap-4 border border-[#bdcbb5]/30">
               <div className="flex items-center gap-3">
                 <span className="material-symbols-outlined text-[#006c00] text-[26px]">eco</span>
                 <div className="flex flex-col">
@@ -137,7 +137,7 @@ export const GarmentDetailScreen = ({
               <span className="font-label-sm bg-white text-[#006c00] px-3 py-1.5 rounded-full font-bold shadow-xs border border-[#bdcbb5]/30 whitespace-nowrap">
                 GOTS प्रमाणित
               </span>
-            </div>
+            </div> */}
           </div>
 
           {
@@ -152,9 +152,9 @@ export const GarmentDetailScreen = ({
                 <span className="font-label-sm uppercase tracking-wider bg-[#b8f0c2] text-[#00210c] px-3 py-1 rounded-full font-bold text-xs">
                   उत्सव संग्रह 2025
                 </span>
-                <span className="font-label-sm text-[#48624b]">
+                {/* <span className="font-label-sm text-[#48624b]">
                   सीमित संस्करण • कोड: VNY-CHK-804
-                </span>
+                </span> */}
               </div>
               <h1 className="font-headline-lg text-[#0c200d] font-bold text-[26px] sm:text-[32px] mt-1">
                 {garment.name}
@@ -208,7 +208,7 @@ export const GarmentDetailScreen = ({
               {
     /* Dynamic Color Narrative Card */
   }
-              <div className="p-4 rounded-xl bg-[#e1fbdc]/50 border border-[#bdcbb5]/30 flex flex-col gap-1 transition-all">
+              {/* <div className="p-4 rounded-xl bg-[#e1fbdc]/50 border border-[#bdcbb5]/30 flex flex-col gap-1 transition-all">
                 <span className="font-label-sm uppercase tracking-wide text-[#006c00] font-bold flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[16px]">palette</span>
                   <span>रंग की कहानी व प्राकृतिक स्रोत</span>
@@ -221,7 +221,7 @@ export const GarmentDetailScreen = ({
                   <span>·</span>
                   <span className="italic">{activeColor.poeticTag}</span>
                 </div>
-              </div>
+              </div> */}
             </div>
 
             {
@@ -233,52 +233,8 @@ export const GarmentDetailScreen = ({
                 <span>कपड़े और शिल्पकला का ब्योरा</span>
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="flex flex-col p-3.5 rounded-xl bg-[#e1fbdc]/50 border border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b] uppercase font-semibold">
-                    वस्त्र माध्यम
-                  </span>
-                  <span className="font-label-lg text-[#0c200d] font-bold mt-0.5">
-                    शुद्ध चंदेरी सिल्क
-                  </span>
-                  <span className="font-body-sm text-[#3e4a39] text-xs">
-                    मुलायम मलमल आंतरिक अस्तर
-                  </span>
-                </div>
-
-                <div className="flex flex-col p-3.5 rounded-xl bg-[#e1fbdc]/50 border border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b] uppercase font-semibold">
-                    बुनाई परंपरा
-                  </span>
-                  <span className="font-label-lg text-[#0c200d] font-bold mt-0.5">
-                    पारंपरिक हाथ करघा
-                  </span>
-                  <span className="font-body-sm text-[#3e4a39] text-xs">
-                    मध्य प्रदेश के बुनकर परिवार
-                  </span>
-                </div>
-
-                <div className="flex flex-col p-3.5 rounded-xl bg-[#e1fbdc]/50 border border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b] uppercase font-semibold">
-                    शिल्प व अलंकरण
-                  </span>
-                  <span className="font-label-lg text-[#0c200d] font-bold mt-0.5">
-                    सूक्ष्म गोटा-पत्ती
-                  </span>
-                  <span className="font-body-sm text-[#3e4a39] text-xs">
-                    हाथ से तनी हुई रेशम डोरियां
-                  </span>
-                </div>
-
-                <div className="flex flex-col p-3.5 rounded-xl bg-[#e1fbdc]/50 border border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#48624b] uppercase font-semibold">
-                    देखभाल विधि
-                  </span>
-                  <span className="font-label-lg text-[#0c200d] font-bold mt-0.5">केवल ड्राई क्लीन</span>
-                  <span className="font-body-sm text-[#3e4a39] text-xs">
-                    छाया में मलमल के कपड़े में रखें
-                  </span>
-                </div>
+              <div>
+                <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">Lorem ipsum dolor sit, amet consectetur adipisicing elit. Labore quaerat reprehenderit deserunt corporis ab tempora maxime doloremque. Est quibusdam, esse aperiam similique quis reprehenderit ipsa eveniet alias accusamus, consectetur corrupti modi, sequi deleniti doloribus voluptas? Reici</p>
               </div>
             </div>
 
@@ -315,7 +271,7 @@ export const GarmentDetailScreen = ({
                 <span className="material-symbols-outlined text-[20px] text-[#006c00]">
                   calendar_month
                 </span>
-                <span>शोरूम में ट्रायल के लिए समय तय करें</span>
+                <span>दुकान पर आएं</span>
               </button>
 
               {

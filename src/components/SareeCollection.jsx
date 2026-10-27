@@ -112,7 +112,8 @@ function SareeCard({ product, onOpen }) {
       </div>
 
       <div className="flex flex-col mt-4 px-1 pb-1 flex-1 justify-between">
-        <div>
+        <div  className="cursor-pointer"
+            onClick={() => onOpen(product)}>
           <div className="flex items-center justify-between gap-2">
             <span className="font-label-sm text-[#48624b] text-[11px] line-clamp-1">{product.fabric}</span>
             <div className="flex items-center gap-1.5" title="उपलब्ध रंग">
@@ -128,8 +129,7 @@ function SareeCard({ product, onOpen }) {
           </div>
 
           <h3
-            onClick={() => onOpen(product)}
-            className="cursor-pointer font-headline-sm text-[#0c200d] font-bold text-[19px] mt-1 group-hover:text-[#006c00] transition-colors line-clamp-1"
+            className="font-headline-sm text-[#0c200d] font-bold text-[19px] mt-1 group-hover:text-[#006c00] transition-colors line-clamp-1"
           >
             {product.name}
           </h3>

@@ -30,7 +30,7 @@ export const Header = ({
                 मुस्तफाई
               </span>
               <span className="text-[12px] lg:text-[14px] tracking-widest uppercase text-[#48624b] mt-0.5">
-                मुस्तफाई कलेक्शन
+                मुस्तफाई क्लोदिंग
               </span>
             </button>
           </div>
@@ -200,6 +200,28 @@ export const Header = ({
                 <span className="material-symbols-outlined text-[20px]">styler</span>
                 <span>वस्त्र संग्रह (Collection)</span>
               </button>
+              <a
+                  onClick={() => {
+                    //setCurrentScreen("collection");
+                    document.getElementById('dupatta-section')?.scrollIntoView({ behavior: 'smooth' });
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium transition-colors`}
+                >
+                <span className="material-symbols-outlined text-[20px]">styler</span>
+                <span>दुपट्टा</span>
+              </a>
+               <a
+                  onClick={() => {
+                    // setCurrentScreen("collection");
+                    document.getElementById('bra-section')?.scrollIntoView({ behavior: 'smooth' });
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left font-medium transition-colors`}
+                >
+                <span className="material-symbols-outlined text-[20px]">styler</span>
+                <span>ब्रा व पैंटीज़</span>
+              </a>
               <button
     onClick={() => {
       setCurrentScreen("about");

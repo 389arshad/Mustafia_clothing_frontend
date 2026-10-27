@@ -1,15 +1,21 @@
 import React, { useRef, useState, useEffect } from 'react';
 
+const END_THRESHOLD = 320; // px from the end that triggers the next page
+
 export const SidewayScrollSection = ({
-  id,
-  badgeText,
-  badgeIcon,
-  title,
-  subtitle,
-  description,
+  id, badgeText, badgeIcon, title, subtitle, description,
   products = [],
   bgGradient = 'bg-white',
   onOpenProductModal,
+  // new
+  status = 'success', // loading | success | empty | error
+  error = null,
+  onRetry,
+  hasMore = false,
+  isLoadingMore = false,
+  loadMoreError = null,
+  onReachEnd,
+  onRetryLoadMore,
 }) => {
   const interactiveAreaRef = useRef(null);
   const scrollContainerRef = useRef(null);
@@ -36,6 +42,9 @@ export const SidewayScrollSection = ({
   const wheelTargetRef = useRef(null);
   const wheelRafRef = useRef(null);
 
+  const onReachEndRef = useRef(onReachEnd);
+  onReachEndRef.current = onReachEnd;
+
   const stopWheelAnimation = () => {
     if (wheelRafRef.current !== null) {
       cancelAnimationFrame(wheelRafRef.current);
@@ -51,6 +60,10 @@ export const SidewayScrollSection = ({
     const { scrollLeft, scrollWidth, clientWidth } = el;
     setCanScrollLeft(scrollLeft > 10);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
+
+    if (scrollLeft + clientWidth >= scrollWidth - END_THRESHOLD) {
+      onReachEndRef.current?.();
+    }
 
     const maxScroll = scrollWidth - clientWidth;
     const ratio = clientWidth / (scrollWidth || 1);
@@ -359,11 +372,37 @@ export const SidewayScrollSection = ({
               isMouseDown ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
+            {status === 'loading' &&
+              Array.from({ length: 5 }, (_, i) => (
+                <div key={`sk-${i}`} aria-hidden="true"
+                  className="w-[190px] sm:w-[245px] lg:w-[265px] shrink-0 bg-white rounded-2xl border border-[#bdcbb5]/40 overflow-hidden animate-pulse">
+                  <div className="aspect-[4/5] bg-[#e1fbdc]" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-4 w-3/4 rounded bg-[#e1fbdc]" />
+                    <div className="h-3 w-1/2 rounded bg-[#e1fbdc]" />
+                  </div>
+                </div>
+              ))}
+
+            {status === 'error' && (
+              <div role="alert" className="w-full flex flex-col items-center gap-3 py-10 text-center">
+                <span className="material-symbols-outlined text-[32px] text-[#b3261e]">cloud_off</span>
+                <p className="font-body-sm text-[#3e4a39]">{error?.message || 'कुछ गलत हो गया।'}</p>
+                <button type="button" onClick={onRetry}
+                  className="px-5 py-2 rounded-lg bg-[#006c00] text-white font-label-md font-semibold hover:bg-[#008800]">
+                  पुनः प्रयास करें
+                </button>
+              </div>
+            )}
+
+            {status === 'empty' && (
+              <p className="w-full py-10 text-center font-body-sm text-[#48624b]">अभी इस श्रेणी में कोई उत्पाद उपलब्ध नहीं है।</p>
+            )}
             {products.map((item) => {
               const whatsappText = encodeURIComponent(
-                `नमस्ते वान्या, मैं '${item.name}' (${item.englishName}, ${item.price}) के बारे में अधिक विवरण जानना चाहती हूँ।`
+                `नमस्ते मुस्तफाई क्लोदिंग, मैं '${item.name}' (${item.englishName}, ${item.price}) के बारे में अधिक विवरण जानना चाहती हूँ।`
               );
-              const whatsappUrl = `https://wa.me/919876543210?text=${whatsappText}`;
+              const whatsappUrl = `https://wa.me/919691522234?text=${whatsappText}`;
 
               const handleCardClick = () => {
                 if (hasDraggedCards) return;
@@ -495,6 +534,21 @@ export const SidewayScrollSection = ({
                 </div>
               );
             })}
+            {isLoadingMore && (
+              <div className="w-[120px] shrink-0 flex items-center justify-center" aria-live="polite">
+                <span className="w-8 h-8 rounded-full border-4 border-[#bdcbb5] border-t-[#006c00] animate-spin" />
+              </div>
+            )}
+
+            {loadMoreError && (
+              <div role="alert" className="w-[220px] shrink-0 flex flex-col items-center justify-center gap-2 text-center p-4 rounded-2xl bg-white border border-[#bdcbb5]/40">
+                <p className="text-xs text-[#3e4a39]">{loadMoreError.message}</p>
+                <button type="button" onClick={onRetryLoadMore}
+                  className="px-4 py-1.5 rounded-lg bg-[#006c00] text-white text-xs font-semibold">
+                  पुनः प्रयास करें
+                </button>
+              </div>
+            )}
           </div>
 
           {/* BOTTOM STYLISH SCROLL BAR & CONTROLS */}

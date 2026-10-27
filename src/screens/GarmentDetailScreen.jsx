@@ -1,443 +1,613 @@
-import { useState } from "react";
+// src/screens/GarmentDetailScreen.jsx
+// Detail page for one saree / suit coming from the backend, plus its matching products.
+//
+// Props
+//   garment          the product the user clicked (mapped product, must have `id`; `category` preferred)
+//   category         optional override, e.g. "sarees" | "suits"  (use with productId for deep links / router)
+//   productId        optional override of garment.id
+//   onNavigateHome, onNavigateCollection, onOpenBookingModal   same as before
+import { useEffect, useMemo, useState } from "react";
+import { useProduct } from "../hooks/useProduct";
+import { useMatchingProducts } from "../hooks/useMatchingProducts";
+import { useSuitParts } from "../hooks/useSuitParts";
+
+const WHATSAPP_NUMBER = "919691522234";
+
+const CATEGORY_LABELS = {
+  sarees: "साड़ी",
+  suits: "सूट",
+  "suit-pieces": "सूट पीस",
+  dupattas: "दुपट्टा",
+  bras: "ब्रा",
+  panties: "पैंटीज़",
+};
+
+const labelFor = (category) => CATEGORY_LABELS[category] || "परिधान";
+
+// main image first, then any extra images the API may send; de-duplicated
+function getGallery(p) {
+  if (!p) return [];
+  const extra = [...(Array.isArray(p.images) ? p.images : []), ...(Array.isArray(p.galleryImages) ? p.galleryImages : [])];
+  const list = [p.mainImage, ...extra]
+    .map((x) => (typeof x === "string" ? x : x?.image || x?.url))
+    .filter(Boolean);
+  return [...new Set(list)];
+}
+
+/* ---------------- small pieces ---------------- */
+
+function DetailSkeleton() {
+  return (
+    <div aria-hidden="true" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 w-full animate-pulse">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+        <div className="lg:col-span-7 aspect-[4/5] rounded-2xl bg-[#dcf5d6]" />
+        <div className="lg:col-span-5 space-y-5">
+          <div className="h-6 w-1/3 rounded-full bg-[#dcf5d6]" />
+          <div className="h-9 w-3/4 rounded bg-[#dcf5d6]" />
+          <div className="h-40 rounded-2xl bg-[#dcf5d6]" />
+          <div className="h-48 rounded-2xl bg-[#dcf5d6]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MatchingSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col bg-white rounded-2xl p-3.5 border border-[#bdcbb5]/30 animate-pulse">
+      <div className="w-full aspect-[4/5] rounded-xl bg-[#dcf5d6]" />
+      <div className="mt-4 space-y-3">
+        <div className="h-4 w-3/4 rounded bg-[#dcf5d6]" />
+        <div className="h-9 w-full rounded-lg bg-[#dcf5d6]" />
+      </div>
+    </div>
+  );
+}
+
+function MatchingCard({ product, parentName, onZoom }) {
+  const details = [
+    product.productNumber && `कोड: ${product.productNumber}`,
+    product.colorName && `रंग: ${product.colorName}`,
+    product.size && `साइज़: ${product.size}`,
+  ].filter(Boolean);
+
+  const whatsappText = encodeURIComponent(
+    `नमस्ते, मुझे '${parentName}' के साथ मैचिंग कपड़े के विषय में जानना है।` +
+      (details.length ? `\n${details.join(", ")}` : "")
+  );
+
+  return (
+    <div className="flex flex-col bg-white rounded-2xl p-3.5 sm:p-4 shadow-xs hover:shadow-xl transition-all duration-300 border border-[#bdcbb5]/30">
+      <button
+        type="button"
+        onClick={() => onZoom(product)}
+        aria-label="बड़ा करके देखें"
+        className="group relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#dcf5d6] cursor-zoom-in"
+      >
+        <img
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          alt={product.colorName ? `मैचिंग कपड़ा - ${product.colorName}` : "मैचिंग कपड़ा"}
+          src={product.mainImage}
+          loading="lazy"
+          onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+        />
+      </button>
+
+      <div className="flex flex-col mt-4 px-1 pb-1 flex-1 justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            {product.colorHex && (
+              <span
+                className="w-4 h-4 rounded-full border border-black/15 shrink-0"
+                style={{ backgroundColor: product.colorHex }}
+              />
+            )}
+            <span className="font-headline-sm text-[#0c200d] font-bold text-[17px] line-clamp-1">
+              {product.colorName || "मैचिंग कपड़ा"}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {product.size && (
+              <span className="px-2.5 py-1 rounded-full bg-[#e1fbdc] text-[#1e502f] font-semibold">
+                साइज़: {product.size}
+              </span>
+            )}
+            {product.productNumber && (
+              <span className="px-2.5 py-1 rounded-full bg-[#f0f9ed] text-[#48624b] font-medium">
+                कोड: {product.productNumber}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <a
+          className="w-full py-2.5 rounded-lg bg-[#e1fbdc]/60 text-[#48624b] hover:text-[#006c00] hover:bg-[#dcf5d6] font-label-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
+          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <span className="material-symbols-outlined text-[16px]">chat</span>
+          <span>व्हाट्सएप पूछताछ</span>
+        </a>
+      </div>
+    </div>
+  );
+}
+
+// Parts of a suit (salwar / pajama / dupatta ...) from GET /api/suits/{id}/parts
+function SuitPartsSection({ suitId }) {
+  const { items, status, retry } = useSuitParts(suitId);
+  const [zoom, setZoom] = useState(null); // { image, name }
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-4 pb-2 w-full">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-headline-md text-[#0c200d] font-bold text-[22px] sm:text-[26px] flex items-center gap-2">
+            <span className="material-symbols-outlined text-[#006c00] text-[24px]">checkroom</span>
+            <span>सूट के हिस्से</span>
+          </h2>
+          <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">इस सूट के साथ मिलने वाले सभी हिस्से</p>
+        </div>
+
+        {status === "loading" && (
+          <div aria-hidden="true" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 animate-pulse">
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="aspect-[4/5] rounded-xl bg-[#dcf5d6]" />
+            ))}
+          </div>
+        )}
+
+        {status === "error" && (
+          <div role="alert" className="flex flex-col items-center gap-3 text-center py-6">
+            <span className="material-symbols-outlined text-[32px] text-[#b3261e]">cloud_off</span>
+            <p className="font-body-sm text-[#3e4a39]">सूट के हिस्से लोड नहीं हो सके।</p>
+            <button
+              type="button"
+              onClick={retry}
+              className="px-5 py-2 rounded-lg bg-[#006c00] text-white font-label-md font-semibold hover:bg-[#008800] transition-colors"
+            >
+              पुनः प्रयास करें
+            </button>
+          </div>
+        )}
+
+        {status === "empty" && (
+          <p className="font-body-sm text-[#3e4a39] py-4">इस सूट के हिस्से अभी उपलब्ध नहीं हैं।</p>
+        )}
+
+        {status === "success" && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {items.map((part) => (
+              <figure key={part.id} className="flex flex-col gap-2 m-0">
+                <button
+                  type="button"
+                  disabled={!part.image}
+                  onClick={() => part.image && setZoom({ image: part.image, name: part.name })}
+                  aria-label={part.name ? `${part.name} बड़ा करके देखें` : "बड़ा करके देखें"}
+                  className="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#dcf5d6] border border-[#bdcbb5]/40 enabled:cursor-zoom-in"
+                >
+                  {part.image ? (
+                    <img
+                      className="w-full h-full object-cover"
+                      src={part.image}
+                      alt={part.name || "सूट का हिस्सा"}
+                      loading="lazy"
+                      onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+                    />
+                  ) : (
+                    <span className="material-symbols-outlined text-[40px] text-[#48624b]/50 absolute inset-0 flex items-center justify-center">
+                      image
+                    </span>
+                  )}
+                </button>
+                {(part.name || part.colorName) && (
+                  <figcaption className="px-1">
+                    {part.name && <span className="block font-label-md text-[#0c200d] font-semibold">{part.name}</span>}
+                    {part.colorName && <span className="block font-label-sm text-[#48624b] text-xs">{part.colorName}</span>}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {zoom && (
+        <div
+          className="fixed inset-0 z-50 bg-[#213521]/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setZoom(null)}
+          role="dialog"
+          aria-label={zoom.name || "सूट का हिस्सा"}
+        >
+          <button
+            onClick={() => setZoom(null)}
+            aria-label="बंद करें"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/95 flex items-center justify-center text-[#0c200d] hover:bg-[#dcf5d6]"
+          >
+            <span className="material-symbols-outlined text-[22px]">close</span>
+          </button>
+          <img
+            src={zoom.image}
+            alt={zoom.name || "सूट का हिस्सा"}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] max-w-full rounded-2xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function MatchingSection({ category, productId, parentName }) {
+  const { items, status, error, retry } = useMatchingProducts(category, productId);
+  const [zoom, setZoom] = useState(null); // matching item shown full-size
+
+  return (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-12 lg:py-16 w-full">
+      <div className="flex flex-col gap-1 mb-8">
+        <h2 className="font-headline-lg text-[#0c200d] font-bold text-[24px] sm:text-[30px]">
+          इसके साथ मैचिंग
+        </h2>
+        <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">
+          इस {labelFor(category)} के साथ जोड़ी जाने वाली मैचिंग चीज़ें
+        </p>
+      </div>
+
+      {status === "loading" && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {Array.from({ length: 4 }, (_, i) => (
+            <MatchingSkeleton key={i} />
+          ))}
+        </div>
+      )}
+
+      {status === "error" && (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 text-center p-8 rounded-2xl bg-white border border-[#bdcbb5]/40"
+        >
+          <span className="material-symbols-outlined text-[32px] text-[#b3261e]">cloud_off</span>
+          <p className="font-body-sm text-[#3e4a39]">मैचिंग उत्पाद लोड नहीं हो सके।</p>
+          {error?.message && <p className="font-body-sm text-xs text-[#48624b]">{error.message}</p>}
+          <button
+            type="button"
+            onClick={retry}
+            className="px-5 py-2 rounded-lg bg-[#006c00] text-white font-label-md font-semibold hover:bg-[#008800] transition-colors"
+          >
+            पुनः प्रयास करें
+          </button>
+        </div>
+      )}
+
+      {status === "empty" && (
+        <div className="flex flex-col items-center gap-2 text-center p-8 rounded-2xl bg-white border border-[#bdcbb5]/40">
+          <span className="material-symbols-outlined text-[36px] text-[#48624b]">inventory_2</span>
+          <p className="font-body-sm text-[#3e4a39]">
+            इस {labelFor(category)} के लिए अभी कोई मैचिंग उत्पाद नहीं जुड़ा है।
+          </p>
+        </div>
+      )}
+
+      {status === "success" && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          {items.map((p) => (
+            <MatchingCard key={p.id} product={p} parentName={parentName} onZoom={setZoom} />
+          ))}
+        </div>
+      )}
+
+      {zoom && (
+        <div
+          className="fixed inset-0 z-50 bg-[#213521]/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setZoom(null)}
+          role="dialog"
+          aria-label="मैचिंग कपड़ा"
+        >
+          <button
+            onClick={() => setZoom(null)}
+            aria-label="बंद करें"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/95 flex items-center justify-center text-[#0c200d] hover:bg-[#dcf5d6]"
+          >
+            <span className="material-symbols-outlined text-[22px]">close</span>
+          </button>
+          <img
+            src={zoom.mainImage}
+            alt="मैचिंग कपड़ा"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] max-w-full rounded-2xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------------- screen ---------------- */
+
 export const GarmentDetailScreen = ({
   garment,
+  category: categoryProp,
+  productId: productIdProp,
   onNavigateHome,
   onNavigateCollection,
-  onOpenBookingModal
+  onOpenBookingModal,
 }) => {
-  const [selectedColorIndex, setSelectedColorIndex] = useState(0);
-  const activeColor = garment.colors[selectedColorIndex] || garment.colors[0];
-  const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
-  const [inspectModalOpen, setInspectModalOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState(null);
-  const displayImage = activeGalleryIndex === 0 ? activeColor.image : garment.galleryImages[activeGalleryIndex]?.image || activeColor.image;
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 2500);
-  };
-  const handleSelectColor = (idx) => {
-    setSelectedColorIndex(idx);
-    setActiveGalleryIndex(0);
-    showToast(`${garment.colors[idx].name} \u091A\u0941\u0928\u093E \u0917\u092F\u093E`);
-  };
-  return <div className="flex flex-col w-full bg-[#ebffe5]">
-      {
-    /* Breadcrumb Bar */
+  const category = categoryProp ?? garment?.category;
+  const productId = productIdProp ?? garment?.id;
+
+  const { product, status, error, retry } = useProduct(category, productId, garment);
+
+  const [activeImage, setActiveImage] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+
+  // new product opened (e.g. from the matching list): start at the top with the first image
+  useEffect(() => {
+    setActiveImage(0);
+    setZoomOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [category, productId]);
+
+  const gallery = useMemo(() => getGallery(product), [product]);
+  const typeLabel = labelFor(category);
+
+  if (status === "loading") return <DetailSkeleton />;
+
+  if (status === "error" || !product) {
+    return (
+      <div className="max-w-xl mx-auto px-6 py-24 text-center flex flex-col items-center gap-3">
+        <span className="material-symbols-outlined text-[52px] text-[#b3261e]">cloud_off</span>
+        <h2 className="font-headline-md text-[#0c200d] font-bold text-[22px]">विवरण लोड नहीं हो सका</h2>
+        <p className="font-body-md text-[#3e4a39]">{error?.message || "कृपया पुनः प्रयास करें।"}</p>
+        <div className="flex gap-3 mt-3">
+          <button
+            type="button"
+            onClick={retry}
+            className="px-6 py-2.5 rounded-lg bg-[#006c00] text-white font-label-md font-semibold hover:bg-[#008800] transition-colors"
+          >
+            पुनः प्रयास करें
+          </button>
+          <button
+            type="button"
+            onClick={onNavigateCollection}
+            className="px-6 py-2.5 rounded-lg bg-[#dcf5d6] text-[#0c200d] font-label-md font-semibold hover:bg-[#b8f0c2] transition-colors"
+          >
+            संग्रह पर लौटें
+          </button>
+        </div>
+      </div>
+    );
   }
+
+  const colors = product.colors || [];
+  const mainColor = colors[0];
+  // all colours this product comes in (availableColor from the backend); fall back to its own colour
+  const shownColors = product.availableColors?.length ? product.availableColors : colors;
+  const displayImage = gallery[activeImage] || gallery[0];
+
+  const specs = [
+    { label: "प्रकार", value: typeLabel },
+    { label: "कपड़ा", value: product.fabric },
+    { label: "रंग", value: mainColor?.name },
+  ].filter((s) => s.value);
+
+  const whatsappText = encodeURIComponent(
+    `नमस्ते, मुझे '${product.name}'${mainColor ? ` (${mainColor.name})` : ""} के विषय में विस्तृत जानकारी चाहिए।`
+  );
+
+  return (
+    <div className="flex flex-col w-full bg-[#ebffe5]">
+      {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-6 pb-2 w-full">
         <nav className="flex items-center gap-2 text-[#3e4a39] font-label-md text-xs sm:text-sm">
-          <button
-    onClick={onNavigateHome}
-    className="hover:text-[#006c00] transition-colors cursor-pointer"
-  >
+          <button onClick={onNavigateHome} className="hover:text-[#006c00] transition-colors cursor-pointer">
             होम
           </button>
           <span className="text-[#bdcbb5]">/</span>
-          <button
-    onClick={onNavigateCollection}
-    className="hover:text-[#006c00] transition-colors cursor-pointer"
-  >
+          <button onClick={onNavigateCollection} className="hover:text-[#006c00] transition-colors cursor-pointer">
             संग्रह
           </button>
           <span className="text-[#bdcbb5]">/</span>
-          <span className="text-[#006c00] font-semibold truncate max-w-[200px] sm:max-w-none">
-            {garment.name}
-          </span>
+          <span className="text-[#006c00] font-semibold truncate max-w-[200px] sm:max-w-none">{product.name}</span>
         </nav>
       </div>
 
-      {
-    /* Main Product Showcase Split */
-  }
+      {/* Main split */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          {
-    /* Left Column: Visual Gallery & Micro-Interactions */
-  }
+          {/* Gallery */}
           <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
-            {
-    /* Main Showcase Viewport */
-  }
-            <div className="relative w-full rounded-2xl overflow-hidden bg-white shadow-sm aspect-[4/5] flex items-center justify-center border border-[#bdcbb5]/40 group">
-              <img
-    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-    alt={garment.name}
-    src={displayImage}
-  />
+            <div className="relative w-full rounded-2xl overflow-hidden bg-[#dcf5d6] shadow-sm aspect-[4/5] flex items-center justify-center border border-[#bdcbb5]/40 group">
+              {displayImage ? (
+                <img
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                  alt={product.name}
+                  src={displayImage}
+                  onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+                />
+              ) : (
+                <span className="material-symbols-outlined text-[64px] text-[#48624b]/50">image</span>
+              )}
 
-              {
-    /* Handloom Authenticity Floating Badge */
-  }
-              {/* <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-xs flex items-center gap-1.5 text-[#006c00] font-label-md text-xs sm:text-sm font-semibold border border-[#bdcbb5]/30">
-                <span className="material-symbols-outlined text-[#006c00] text-[18px]">verified</span>
-                <span>100% शुद्ध हाथ की कताई</span>
-              </div> */}
-
-              {
-    /* Natural Dye Floating Badge */
-  }
-              {/* <div className="absolute top-4 right-4 bg-[#b8f0c2]/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-xs flex items-center gap-1 text-[#1e502f] font-label-sm text-xs font-semibold">
-                <span className="material-symbols-outlined text-[16px]">eco</span>
-                <span>प्राकृतिक वनस्पति रंग</span>
-              </div> */}
-
-              {
-    /* Zoom & Inspect Trigger Button */
-  }
-              <button
-    onClick={() => setInspectModalOpen(true)}
-    className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-md flex items-center gap-1.5 text-[#0c200d] hover:text-[#006c00] hover:bg-[#e1fbdc] transition-all font-label-md text-xs sm:text-sm font-semibold cursor-pointer border border-[#bdcbb5]/40"
-  >
-                <span className="material-symbols-outlined text-[18px]">loupe</span>
-                <span>कपड़े का सूक्ष्म रूप देखें</span>
-              </button>
-            </div>
-
-            {
-    /* Thumbnail Perspective Selector */
-  }
-            <div className="flex items-center gap-3 overflow-x-auto pb-2 no-scrollbar">
-              {garment.galleryImages.map((thumb, idx) => <button
-    key={thumb.id}
-    onClick={() => setActiveGalleryIndex(idx)}
-    className={`flex-shrink-0 w-20 sm:w-24 h-28 sm:h-32 rounded-xl overflow-hidden bg-white shadow-xs p-1 transition-all focus:outline-none border ${activeGalleryIndex === idx ? "ring-2 ring-[#006c00] border-[#006c00]" : "opacity-70 hover:opacity-100 border-[#bdcbb5]/40"}`}
-  >
-                  <img
-    className="w-full h-full object-cover rounded-lg"
-    alt={thumb.label}
-    src={thumb.image}
-  />
-                </button>)}
-
-              <div className="w-20 sm:w-24 h-28 sm:h-32 rounded-xl bg-[#dcf5d6] flex flex-col items-center justify-center text-center p-2 shrink-0 border border-[#bdcbb5]/30">
-                <span className="material-symbols-outlined text-[#006c00] text-[24px]">palette</span>
-                <span className="font-label-sm text-[#3e4a39] font-bold mt-1">
-                  {garment.colors.length} रंग उपलब्ध
+              {product.badge && (
+                <span className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-white/95 text-[#006c00] font-label-md text-xs sm:text-sm font-semibold shadow-xs">
+                  {product.badge}
                 </span>
-              </div>
+              )}
+              {product.discountBadge && (
+                <span className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-amber-500 text-white text-xs font-bold shadow-xs">
+                  {product.discountBadge}
+                </span>
+              )}
+
+              {displayImage && (
+                <button
+                  onClick={() => setZoomOpen(true)}
+                  className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-md flex items-center gap-1.5 text-[#0c200d] hover:text-[#006c00] hover:bg-[#e1fbdc] transition-all font-label-md text-xs sm:text-sm font-semibold cursor-pointer border border-[#bdcbb5]/40"
+                >
+                  <span className="material-symbols-outlined text-[18px]">loupe</span>
+                  <span>बड़ा करके देखें</span>
+                </button>
+              )}
             </div>
 
-            {
-    /* Artisan Proof Bar */
-  }
-            {/* <div className="p-4 rounded-xl bg-[#e1fbdc]/60 flex items-center justify-between gap-4 border border-[#bdcbb5]/30">
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[#006c00] text-[26px]">eco</span>
-                <div className="flex flex-col">
-                  <span className="font-label-lg text-[#0c200d] font-bold">
-                    पर्यावरण-सम्मत प्राकृतिक वस्त्र
-                  </span>
-                  <span className="font-body-sm text-[#3e4a39] text-xs sm:text-sm">
-                    शून्य रासायनिक ब्लीच • हाथ से निकाला गया प्राकृतिक रेशा
-                  </span>
-                </div>
+            {gallery.length > 1 && (
+              <div className="flex items-center gap-3 overflow-x-auto pb-2 no-scrollbar">
+                {gallery.map((src, idx) => (
+                  <button
+                    key={src}
+                    onClick={() => setActiveImage(idx)}
+                    aria-label={`फ़ोटो ${idx + 1}`}
+                    className={`flex-shrink-0 w-20 sm:w-24 h-28 sm:h-32 rounded-xl overflow-hidden bg-white shadow-xs p-1 transition-all focus:outline-none border ${
+                      activeImage === idx
+                        ? "ring-2 ring-[#006c00] border-[#006c00]"
+                        : "opacity-70 hover:opacity-100 border-[#bdcbb5]/40"
+                    }`}
+                  >
+                    <img className="w-full h-full object-cover rounded-lg" alt="" src={src} loading="lazy" />
+                  </button>
+                ))}
               </div>
-              <span className="font-label-sm bg-white text-[#006c00] px-3 py-1.5 rounded-full font-bold shadow-xs border border-[#bdcbb5]/30 whitespace-nowrap">
-                GOTS प्रमाणित
-              </span>
-            </div> */}
+            )}
           </div>
 
-          {
-    /* Right Column: Interactive Color Lookup & Specs */
-  }
+          {/* Info column */}
           <div className="lg:col-span-5 flex flex-col gap-6">
-            {
-    /* Title & Identity Header */
-  }
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2">
-                <span className="font-label-sm uppercase tracking-wider bg-[#b8f0c2] text-[#00210c] px-3 py-1 rounded-full font-bold text-xs">
-                  उत्सव संग्रह 2025
-                </span>
-                {/* <span className="font-label-sm text-[#48624b]">
-                  सीमित संस्करण • कोड: VNY-CHK-804
-                </span> */}
-              </div>
+              <span className="self-start font-label-sm bg-[#b8f0c2] text-[#00210c] px-3 py-1 rounded-full font-bold text-xs">
+                {typeLabel}
+              </span>
               <h1 className="font-headline-lg text-[#0c200d] font-bold text-[26px] sm:text-[32px] mt-1">
-                {garment.name}
+                {product.name}
               </h1>
-              <p className="font-body-md text-[#48624b] text-[15px]">
-                {garment.subtitle}
-              </p>
+              {product.fabric && <p className="font-body-md text-[#48624b] text-[15px]">{product.fabric}</p>}
             </div>
 
-            {
-    /* Interactive Color Engine (State Changes on Click!) */
-  }
-            <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <div className="flex flex-col">
-                  <span className="font-label-sm uppercase tracking-wider text-[#48624b] font-semibold">
-                    रंग विकल्प
-                  </span>
-                  <span className="font-headline-sm text-[#0c200d] font-bold flex items-center gap-2 text-[18px]">
-                    <span>{activeColor.name}</span>
+            {shownColors.length > 0 && (
+              <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-3">
+                <span className="font-label-sm text-[#48624b] font-semibold">उपलब्ध रंग</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {shownColors.map((c) => (
                     <span
-    className="w-2.5 h-2.5 rounded-full inline-block shadow-xs"
-    style={{ backgroundColor: activeColor.hex }}
-  />
-                  </span>
+                      key={`${c.name}-${c.hex}`}
+                      className={`inline-flex items-center gap-2 py-1.5 rounded-full bg-[#e1fbdc] text-[#0c200d] text-sm font-medium ${c.hex ? "pl-1.5 pr-3.5" : "px-3.5"}`}
+                    >
+                      {c.hex && (
+                        <span
+                          className="w-6 h-6 rounded-full border border-black/15"
+                          style={{ backgroundColor: c.hex }}
+                        />
+                      )}
+                      {c.name}
+                    </span>
+                  ))}
                 </div>
-                <span className="font-label-sm text-[#1e502f] bg-[#e1fbdc] px-3 py-1 rounded-full font-semibold">
-                  {garment.colors.length} प्राकृतिक रंग उपलब्ध
-                </span>
               </div>
+            )}
 
-              {
-    /* Color Swatch Circles */
-  }
-              <div className="flex items-center gap-3.5 flex-wrap">
-                {garment.colors.map((color, idx) => <button
-    key={color.id}
-    onClick={() => handleSelectColor(idx)}
-    className={`relative w-11 h-11 rounded-full flex items-center justify-center p-0.5 shadow-sm transition-transform active:scale-95 cursor-pointer ${selectedColorIndex === idx ? "ring-3 ring-[#006c00] ring-offset-2 scale-105" : "border border-[#bdcbb5]/60 hover:scale-105"}`}
-    style={{ backgroundColor: color.hex }}
-    title={color.name}
-  >
-                    {selectedColorIndex === idx && <span
-    className={`material-symbols-outlined text-[18px] ${color.id === "hathidant" || color.id === "ivory" ? "text-[#0c200d]" : "text-white"}`}
-  >
-                        check
-                      </span>}
-                  </button>)}
-              </div>
-
-              {
-    /* Dynamic Color Narrative Card */
-  }
-              {/* <div className="p-4 rounded-xl bg-[#e1fbdc]/50 border border-[#bdcbb5]/30 flex flex-col gap-1 transition-all">
-                <span className="font-label-sm uppercase tracking-wide text-[#006c00] font-bold flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px]">palette</span>
-                  <span>रंग की कहानी व प्राकृतिक स्रोत</span>
-                </span>
-                <p className="font-body-sm text-[#3e4a39] leading-relaxed text-[13px]">
-                  {activeColor.story}
-                </p>
-                <div className="mt-1 pt-1 flex items-center gap-2 text-[11px] text-[#48624b] font-medium border-t border-[#bdcbb5]/30">
-                  <span>स्रोत: {activeColor.source}</span>
-                  <span>·</span>
-                  <span className="italic">{activeColor.poeticTag}</span>
-                </div>
-              </div> */}
-            </div>
-
-            {
-    /* Fabric & Craft Attributes 2x2 Bento Grid */
-  }
             <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-4">
               <h3 className="font-headline-sm text-[#0c200d] font-bold text-[18px] flex items-center gap-2">
                 <span className="material-symbols-outlined text-[#006c00] text-[20px]">texture</span>
-                <span>कपड़े और शिल्पकला का ब्योरा</span>
+                <span>कपड़े का विवरण</span>
               </h3>
 
-              <div>
-                <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">Lorem ipsum dolor sit, amet consectetur adipisicing elit. Labore quaerat reprehenderit deserunt corporis ab tempora maxime doloremque. Est quibusdam, esse aperiam similique quis reprehenderit ipsa eveniet alias accusamus, consectetur corrupti modi, sequi deleniti doloribus voluptas? Reici</p>
-              </div>
+              {product.description && (
+                <p className="font-body-md text-[#3e4a39] text-sm sm:text-base leading-relaxed">
+                  {product.description}
+                </p>
+              )}
+
+              {specs.length > 0 && (
+                <dl className="grid grid-cols-2 gap-3">
+                  {specs.map((s) => (
+                    <div key={s.label} className="p-3 rounded-xl bg-[#f7fcf5] border border-[#bdcbb5]/30">
+                      <dt className="font-label-sm text-[#48624b] text-xs">{s.label}</dt>
+                      <dd className="font-body-md text-[#0c200d] font-semibold text-sm mt-0.5">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {Array.isArray(product.sizes) && product.sizes.length > 0 && (
+                <div>
+                  <span className="font-label-sm text-[#48624b] font-semibold block mb-1.5">उपलब्ध आकार</span>
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map((s) => (
+                      <span key={s} className="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#f0f9ed] text-[#2c3d28] border border-[#bdcbb5]/40">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {Array.isArray(product.detailedPoints) && product.detailedPoints.length > 0 && (
+                <ul className="space-y-1.5 text-sm text-[#3e4a39]">
+                  {product.detailedPoints.map((pt, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-[#006c00] font-bold">•</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
-            {
-    /* Atelier Actions (Inquiry & Showroom Trial) */
-  }
+            {/* Actions */}
             <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-3.5">
-              <span className="font-label-sm uppercase tracking-wide text-[#48624b] font-semibold">
-                व्यक्तिगत परामर्श एवं शोरूम सेवा
-              </span>
+              <span className="font-label-sm text-[#48624b] font-semibold">व्यक्तिगत परामर्श एवं दुकान सेवा</span>
 
-              {
-    /* WhatsApp Inquiry */
-  }
               <a
-    className="w-full bg-[#006c00] hover:bg-[#008800] text-white py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 font-label-lg font-semibold transition-all shadow-sm active:scale-[0.98]"
-    href={`https://wa.me/919876543210?text=${encodeURIComponent(
-      `\u0928\u092E\u0938\u094D\u0924\u0947, \u092E\u0941\u091D\u0947 '${garment.name} (${activeColor.name})' \u0915\u0947 \u0935\u093F\u0937\u092F \u092E\u0947\u0902 \u0935\u093F\u0938\u094D\u0924\u0943\u0924 \u091C\u093E\u0928\u0915\u093E\u0930\u0940 \u091A\u093E\u0939\u093F\u090F\u0964`
-    )}`}
-    target="_blank"
-    rel="noopener noreferrer"
-  >
+                className="w-full bg-[#006c00] hover:bg-[#008800] text-white py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 font-label-lg font-semibold transition-all shadow-sm active:scale-[0.98]"
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappText}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 <span className="material-symbols-outlined text-[22px]">chat</span>
-                <span>व्हाट्सएप पर इस परिधान की पूछताछ करें</span>
+                <span>व्हाट्सएप पर पूछताछ करें</span>
               </a>
 
-              {
-    /* Showroom Trial Appointment */
-  }
               <button
-    onClick={() => onOpenBookingModal(`${garment.name} (${activeColor.name})`)}
-    className="w-full bg-[#dcf5d6] hover:bg-[#b8f0c2] text-[#0c200d] py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 font-label-lg font-semibold transition-all active:scale-[0.98]"
-  >
-                <span className="material-symbols-outlined text-[20px] text-[#006c00]">
-                  calendar_month
-                </span>
+                onClick={() => onOpenBookingModal?.(`${product.name}${mainColor ? ` (${mainColor.name})` : ""}`)}
+                className="w-full bg-[#dcf5d6] hover:bg-[#b8f0c2] text-[#0c200d] py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 font-label-lg font-semibold transition-all active:scale-[0.98]"
+              >
+                <span className="material-symbols-outlined text-[20px] text-[#006c00]">storefront</span>
                 <span>दुकान पर आएं</span>
               </button>
-
-              {
-    /* Phone and Store status */
-  }
-              <div className="flex items-center justify-between pt-2">
-                <a
-    className="flex items-center gap-2 text-[#48624b] hover:text-[#006c00] transition-colors font-body-sm text-sm"
-    href="tel:+919876543210"
-  >
-                  <span className="material-symbols-outlined text-[18px]">phone</span>
-                  <span>फोन पर बात करें: +91 98765 43210</span>
-                </a>
-                <span className="text-[#3e4a39] font-label-sm text-xs flex items-center gap-1.5 font-medium">
-                  <span className="w-2 h-2 rounded-full bg-[#006c00] inline-block animate-pulse" />
-                  <span>स्टोर खुला है</span>
-                </span>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {
-    /* Visual Variants Carousel: समान वस्त्र अन्य रंगों में */
-  }
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-12 lg:py-16 w-full">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div className="flex flex-col gap-1">
-            <span className="font-label-sm uppercase tracking-widest text-[#006c00] font-semibold">
-              परिमार्जित विकल्प
-            </span>
-            <h2 className="font-headline-lg text-[#0c200d] font-bold text-[24px] sm:text-[30px]">
-              समान वस्त्र अन्य रंगों में
-            </h2>
-            <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">
-              एक ही पारंपरिक शिल्प, विविध प्राकृतिक छटाओं में सहेजा गया
-            </p>
-          </div>
-          <span className="font-label-md text-[#006c00] font-bold bg-[#dcf5d6] px-3.5 py-1 rounded-full self-start md:self-auto">
-            {garment.colors.length} रूप
-          </span>
+      {/* Parts of this suit (suits only), right below the details */}
+      {category === "suits" && <SuitPartsSection suitId={productId} />}
+
+      {/* Matching products */}
+      <MatchingSection category={category} productId={productId} parentName={product.name} />
+
+      {/* Image zoom */}
+      {zoomOpen && displayImage && (
+        <div
+          className="fixed inset-0 z-50 bg-[#213521]/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setZoomOpen(false)}
+          role="dialog"
+          aria-label={product.name}
+        >
+          <button
+            onClick={() => setZoomOpen(false)}
+            aria-label="बंद करें"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/95 flex items-center justify-center text-[#0c200d] hover:bg-[#dcf5d6]"
+          >
+            <span className="material-symbols-outlined text-[22px]">close</span>
+          </button>
+          <img
+            src={displayImage}
+            alt={product.name}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[90vh] max-w-full rounded-2xl object-contain shadow-2xl"
+          />
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {garment.colors.map((c, idx) => <div
-    key={c.id}
-    onClick={() => handleSelectColor(idx)}
-    className={`cursor-pointer flex flex-col bg-white rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 border ${selectedColorIndex === idx ? "ring-2 ring-[#006c00] border-[#006c00]" : "border-[#bdcbb5]/40"}`}
-  >
-              <div className="relative aspect-[4/5] bg-[#dcf5d6] overflow-hidden">
-                <img
-    className="w-full h-full object-cover"
-    alt={c.name}
-    src={c.image}
-  />
-                <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-[#0c200d] px-2.5 py-1 rounded-full font-label-sm font-semibold text-xs shadow-xs">
-                  {c.name.split(" ")[0]}
-                </span>
-              </div>
-              <div className="p-4 sm:p-5 flex flex-col gap-2">
-                <span className="font-label-sm text-[#48624b] text-xs">
-                  स्रोत: {c.source}
-                </span>
-                <h3 className="font-headline-sm text-[#0c200d] font-bold text-[18px]">
-                  {garment.name} ({c.name.split(" ")[0]})
-                </h3>
-                <p className="font-body-sm text-[#3e4a39] line-clamp-2 text-xs leading-relaxed">
-                  {c.story}
-                </p>
-                <div className="pt-2 flex items-center justify-between border-t border-[#bdcbb5]/30">
-                  <span className="font-label-sm text-[#006c00] font-bold">प्रदर्शन उपलब्ध</span>
-                  <button className="font-label-sm text-[#0c200d] underline font-semibold hover:text-[#006c00]">
-                    अवलोकन करें
-                  </button>
-                </div>
-              </div>
-            </div>)}
-        </div>
-      </section>
-
-      {
-    /* Artisan's Note Section */
-  }
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-10 w-full">
-        <div className="bg-white rounded-2xl p-6 sm:p-10 lg:p-12 shadow-sm border border-[#bdcbb5]/40 relative overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-            <div className="lg:col-span-4 flex flex-col items-center text-center lg:items-start lg:text-left gap-3.5">
-              <div className="w-24 h-24 rounded-full overflow-hidden shadow-md border-2 border-[#006c00]">
-                <img
-    className="w-full h-full object-cover"
-    alt={garment.artisan.name}
-    src={garment.artisan.image}
-  />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-headline-sm text-[#0c200d] font-bold text-[19px]">
-                  {garment.artisan.name}
-                </span>
-                <span className="font-label-sm text-[#48624b]">
-                  {garment.artisan.role} ({garment.artisan.experience})
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 text-[#006c00]">
-                <span className="material-symbols-outlined text-[20px]">verified</span>
-                <span className="font-label-sm font-semibold">हथकरघा परंपरा संरक्षक</span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-8 flex flex-col gap-3.5">
-              <span className="material-symbols-outlined text-[#006c00] text-[40px] leading-none">
-                format_quote
-              </span>
-              <blockquote className="font-headline-md text-[#0c200d] leading-relaxed font-normal text-[18px] sm:text-[22px] italic">
-                "{garment.artisan.quote}"
-              </blockquote>
-              <p className="font-body-sm text-[#3e4a39] leading-relaxed">
-                इस विशेष वस्त्र में प्रयुक्त ज़री को शुद्ध तांबे और चांदी के तार पर २४ कैरट सोने की
-                सूक्ष्म परत चढ़ाकर पारंपरिक प्रक्रिया द्वारा हाथों से बुना गया है।
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {
-    /* Fabric Macro Zoom Modal */
-  }
-      {inspectModalOpen && <div className="fixed inset-0 z-50 bg-[#213521]/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white max-w-2xl w-full rounded-2xl p-6 sm:p-8 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
-            <button
-    onClick={() => setInspectModalOpen(false)}
-    className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#dcf5d6] flex items-center justify-center text-[#3e4a39] hover:text-[#0c200d]"
-  >
-              <span className="material-symbols-outlined text-[20px]">close</span>
-            </button>
-            <div className="flex items-center gap-2 text-[#006c00] mb-2">
-              <span className="material-symbols-outlined text-[20px]">loupe</span>
-              <span className="font-label-sm uppercase font-semibold">सूक्ष्म बुनाई विवरण</span>
-            </div>
-            <h3 className="font-headline-md text-[#0c200d] font-bold text-[22px]">
-              कपड़े की बनावट और धागों का विवरण
-            </h3>
-            <p className="font-body-sm text-[#3e4a39] mt-1 mb-4">
-              चंदेरी सिल्क का प्राकृतिक ताना-बाना, १०० काउंट रेशम और हाथों से टांके गए जरी के धागे।
-            </p>
-            <div className="w-full aspect-video rounded-xl overflow-hidden bg-[#dcf5d6] shadow-inner border border-[#bdcbb5]/40 mb-4">
-              <img
-    className="w-full h-full object-cover hover:scale-125 transition-transform duration-500 cursor-zoom-in"
-    alt="Macro Weave Inspection"
-    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQyVSolAtdvRBHkgFG9Hc3YfHi7xMwURhzdXrNvuCR2OSBlwzauE_1rXoKdXROwu8u5KONPEj4fFlRcNs7uRJOIKCDzteSFsyiRNdepIBop-T6HhUzbnqdA0dCyaJc-hoXP_54qy5SL_g6nQj65OZaK96rn5DxpDawnn5cxWW8fs3Yw4S_lmmkL6fDSYunwpYgb9NkvAfCEYVeOT4YaweqNKlvRYi6E3Ae3-9OTwo-sd6XDP342KVv"
-  />
-            </div>
-            <div className="p-3 rounded-lg bg-[#e1fbdc] flex items-center justify-between text-xs text-[#006c00] font-semibold">
-              <span>ज़ूम करने हेतु छवि पर कर्सर ले जाएं</span>
-              <span>१००% रेशमी धागा</span>
-            </div>
-          </div>
-        </div>}
-
-      {
-    /* Toast Notification */
-  }
-      {toastMessage && <div className="fixed bottom-20 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-[#213521] text-[#dff8d9] rounded-full shadow-lg font-body-sm text-sm flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <span className="material-symbols-outlined text-[#84fd6e] text-[18px]">palette</span>
-          <span>{toastMessage}</span>
-        </div>}
-    </div>;
+      )}
+    </div>
+  );
 };

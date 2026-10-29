@@ -11,7 +11,11 @@ import { ShowcaseProductModal } from "../components/ShowcaseProductModel.jsx";
 import { useAllProducts } from "../hooks/useAllProducts";
 import { getUniqueColors } from "../utils/colors";
 import { useInfiniteProducts } from "../hooks/useInfiniteProducts";
-import { SareeColorStrip, SareeGrid, SAREE_LABELS } from "../components/SareeCollection.jsx";
+import {
+  SareeColorStrip,
+  SareeGrid,
+  SAREE_LABELS,
+} from "../components/SareeCollection.jsx";
 
 // wording for the suits tab (sarees use SAREE_LABELS)
 const SUIT_LABELS = {
@@ -26,7 +30,7 @@ export const CollectionScreen = ({
   onOpenGarmentModal,
 }) => {
   const navigate = useNavigate();
-  const [selectedOccasion, setSelectedOccasion] = useState("साड़ियों:");
+  const [selectedOccasion, setSelectedOccasion] = useState("सूट");
   const [selectedColor, setSelectedColor] = useState("all");
   const [openColorOption, setOpenColorOption] = useState(false);
   const [screenWidth, setScreenWidth] = useState(1480);
@@ -48,10 +52,16 @@ export const CollectionScreen = ({
   const bras = useInfiniteProducts("bras");
   const panties = useInfiniteProducts("panties");
 
-  const activeColors = useMemo(() => getUniqueColors(active.items), [active.items]);
+  const activeColors = useMemo(
+    () => getUniqueColors(active.items),
+    [active.items],
+  );
   const filteredProducts = useMemo(
-    () => (selectedColor === "all" ? active.items : active.items.filter((p) => p.colorHex === selectedColor)),
-    [active.items, selectedColor]
+    () =>
+      selectedColor === "all"
+        ? active.items
+        : active.items.filter((p) => p.colorHex === selectedColor),
+    [active.items, selectedColor],
   );
 
   // Clicking a saree / suit opens /garment/:category/:id. The clicked product is passed
@@ -63,12 +73,12 @@ export const CollectionScreen = ({
   };
 
   // getting screenwidth
- useEffect(() => {
-  const onResize = () => setScreenWidth(window.innerWidth);
-  onResize();
-  window.addEventListener("resize", onResize);
-  return () => window.removeEventListener("resize", onResize);
-}, []);
+  useEffect(() => {
+    const onResize = () => setScreenWidth(window.innerWidth);
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   //applying changes when screenwidth is 540px
   useEffect(() => {
@@ -139,32 +149,37 @@ export const CollectionScreen = ({
       {/* Interactive Filter & Archive Search Bar */}
       <section className="sticky forsmallscreen:flex forsmallscreen:flex-row forsmallscreen:item-start top-16 lg:top-20 z-40 w-full bg-white/95 backdrop-blur-md py-4 sm:py-5 shadow-xs border-b border-[#bdcbb5]/30">
         <div className="max-w-7xl sm:ml-[6px] md:ml-[32px] mr-auto px-6 sm:px-6 lg:px-12 flex flex-col gap-4">
-         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-           <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
-              
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
               <span className="font-label-sm text-[#48624b] whitespace-nowrap mr-1 font-semibold">
-               कपड़े का प्रकार चुनें 
+                कपड़े का प्रकार चुनें
               </span>
               {[
                 { id: "साड़ियों:", label: "साड़ियों:" },
                 { id: "सूट", label: "सूट" },
               ].map((occ) => {
-                
-               return <button
-                  key={occ.id}
-                  onClick={() => {  occ.id == "साड़ियों:" ? setIsSareesSelected(true) : setIsSareesSelected(false); setSelectedOccasion(occ.id);
-  setSelectedColor("all");}}
-                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all shadow-xs ${selectedOccasion === occ.id ? "bg-[#006c00] text-white shadow-xs" : "bg-[#dcf5d6] text-[#3e4a39] hover:bg-[#d0e9cb]"}`}
-                >
-                  {occ.label}
-                </button>
+                return (
+                  <button
+                    key={occ.id}
+                    onClick={() => {
+                      occ.id == "साड़ियों:"
+                        ? setIsSareesSelected(true)
+                        : setIsSareesSelected(false);
+                      setSelectedOccasion(occ.id);
+                      setSelectedColor("all");
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all shadow-xs ${selectedOccasion === occ.id ? "bg-[#006c00] text-white shadow-xs" : "bg-[#dcf5d6] text-[#3e4a39] hover:bg-[#d0e9cb]"}`}
+                  >
+                    {occ.label}
+                  </button>
+                );
               })}
             </div>
           </div>
-          {/* Primary Controls Row: Search & Occasion */}       
+          {/* Primary Controls Row: Search & Occasion */}
           {/* <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4"> */}
-            {/* Search Input */}
-            {/* <div className="relative flex-1 max-w-md">
+          {/* Search Input */}
+          {/* <div className="relative flex-1 max-w-md">
               <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#48624b] text-[20px]">
                 search
               </span>
@@ -183,8 +198,8 @@ export const CollectionScreen = ({
                 </button>}
             </div> */}
 
-            {/* Occasion Filter Buttons */}
-            {/* <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+          {/* Occasion Filter Buttons */}
+          {/* <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
 
               <span className="font-label-sm text-[#48624b] whitespace-nowrap mr-1 font-semibold">
                 अवसर:
@@ -299,7 +314,7 @@ export const CollectionScreen = ({
         </div>
       </section>
       <section>
-       <SidewayScrollSection
+        <SidewayScrollSection
           id="dupatta-section"
           badgeText="हथकरघा दुपट्टा संग्रह"
           badgeIcon="dry_cleaning"

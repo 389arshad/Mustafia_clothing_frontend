@@ -37,7 +37,7 @@ export const CollectionScreen = ({
   const [displayDropDownAndUpIcons, setDisplayDropDownAndUpIcons] =
     useState(true);
   const [isWidthSet, setIsWidthSet] = useState(false);
-  const [isSareesSelected, setIsSareesSelected] = useState(true);
+  const [isSareesSelected, setIsSareesSelected] = useState(false);
 
   // Each tab fetches its own category from the backend. A tab is only fetched once it is
   // selected, and its result is kept when you switch away (no refetch on switching back).

@@ -134,7 +134,7 @@ function MatchingCard({ product, parentName, onZoom }) {
   );
 }
 
-// Parts of a suit (salwar / pajama / dupatta ...) from GET /api/suits/{id}/parts
+// Parts of a suit (kurti / salwar / dupatta ...) from GET /api/suits/{id}/parts
 function SuitPartsSection({ suitId }) {
   const { items, status, retry } = useSuitParts(suitId);
   const [zoom, setZoom] = useState(null); // { image, name }

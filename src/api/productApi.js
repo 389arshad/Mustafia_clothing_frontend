@@ -212,15 +212,13 @@ export async function getMatchingProducts(category, id, { signal } = {}) {
 }
 
 // Parts of a suit: GET /api/suits/{suitId}/parts
-// Response: [{ id, partType: "SALWAR" | "PAYZAMA" | "DUPATTA" ..., imageLink }]
+// Response: [{ id, partType: "KURTI" | "SALWAR" | "DUPATTA" ..., imageLink }]
 const PART_LABELS = {
+  KURTI: "कुर्ती",
   SALWAR: "सलवार",
-  PAYZAMA: "पायजामा",
-  PAJAMA: "पायजामा",
-  PYJAMA: "पायजामा",
   DUPATTA: "दुपट्टा",
 };
-const PART_ORDER = ["SALWAR", "PAYZAMA", "PAJAMA", "PYJAMA", "DUPATTA"];
+const PART_ORDER = ["KURTI", "SALWAR", "DUPATTA"];
 
 function mapSuitPart(raw) {
   if (!raw || raw.id == null) return null;

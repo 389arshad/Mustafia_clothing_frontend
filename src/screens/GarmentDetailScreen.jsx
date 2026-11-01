@@ -299,7 +299,7 @@ function MatchingSection({ category, productId, parentName }) {
           मैचिंग कुर्ती अन्य रंग में
         </h2>
         <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">
-          इस {labelFor(category)} के साथ जोड़ी जाने वाली मैचिंग चीज़ें
+          अपर दिखायगा गया {labelFor(category)} आनये रंगो में
         </p>
       </div>
 

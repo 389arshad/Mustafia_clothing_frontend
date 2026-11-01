@@ -27,7 +27,10 @@ const labelFor = (category) => CATEGORY_LABELS[category] || "परिधान"
 // main image first, then any extra images the API may send; de-duplicated
 function getGallery(p) {
   if (!p) return [];
-  const extra = [...(Array.isArray(p.images) ? p.images : []), ...(Array.isArray(p.galleryImages) ? p.galleryImages : [])];
+  const extra = [
+    ...(Array.isArray(p.images) ? p.images : []),
+    ...(Array.isArray(p.galleryImages) ? p.galleryImages : []),
+  ];
   const list = [p.mainImage, ...extra]
     .map((x) => (typeof x === "string" ? x : x?.image || x?.url))
     .filter(Boolean);
@@ -38,7 +41,10 @@ function getGallery(p) {
 
 function DetailSkeleton() {
   return (
-    <div aria-hidden="true" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 w-full animate-pulse">
+    <div
+      aria-hidden="true"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-8 w-full animate-pulse"
+    >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
         <div className="lg:col-span-7 aspect-[4/5] rounded-2xl bg-[#dcf5d6]" />
         <div className="lg:col-span-5 space-y-5">
@@ -54,7 +60,10 @@ function DetailSkeleton() {
 
 function MatchingSkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col bg-white rounded-2xl p-3.5 border border-[#bdcbb5]/30 animate-pulse">
+    <div
+      aria-hidden="true"
+      className="flex flex-col bg-white rounded-2xl p-3.5 border border-[#bdcbb5]/30 animate-pulse"
+    >
       <div className="w-full aspect-[4/5] rounded-xl bg-[#dcf5d6]" />
       <div className="mt-4 space-y-3">
         <div className="h-4 w-3/4 rounded bg-[#dcf5d6]" />
@@ -73,7 +82,7 @@ function MatchingCard({ product, parentName, onZoom }) {
 
   const whatsappText = encodeURIComponent(
     `नमस्ते, मुझे '${parentName}' के साथ मैचिंग कपड़े के विषय में जानना है।` +
-      (details.length ? `\n${details.join(", ")}` : "")
+      (details.length ? `\n${details.join(", ")}` : ""),
   );
 
   return (
@@ -86,7 +95,11 @@ function MatchingCard({ product, parentName, onZoom }) {
       >
         <img
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-          alt={product.colorName ? `मैचिंग कपड़ा - ${product.colorName}` : "मैचिंग कपड़ा"}
+          alt={
+            product.colorName
+              ? `मैचिंग कपड़ा - ${product.colorName}`
+              : "मैचिंग कपड़ा"
+          }
           src={product.mainImage}
           loading="lazy"
           onError={(e) => (e.currentTarget.style.visibility = "hidden")}
@@ -144,14 +157,21 @@ function SuitPartsSection({ suitId }) {
       <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-5">
         <div className="flex flex-col gap-1">
           <h2 className="font-headline-md text-[#0c200d] font-bold text-[22px] sm:text-[26px] flex items-center gap-2">
-            <span className="material-symbols-outlined text-[#006c00] text-[24px]">checkroom</span>
+            <span className="material-symbols-outlined text-[#006c00] text-[24px]">
+              checkroom
+            </span>
             <span>सूट के हिस्से</span>
           </h2>
-          <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">इस सूट के साथ मिलने वाले सभी हिस्से</p>
+          <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">
+            इस सूट के साथ मिलने वाले सभी हिस्से
+          </p>
         </div>
 
         {status === "loading" && (
-          <div aria-hidden="true" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 animate-pulse">
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 animate-pulse"
+          >
             {Array.from({ length: 3 }, (_, i) => (
               <div key={i} className="aspect-[4/5] rounded-xl bg-[#dcf5d6]" />
             ))}
@@ -159,9 +179,16 @@ function SuitPartsSection({ suitId }) {
         )}
 
         {status === "error" && (
-          <div role="alert" className="flex flex-col items-center gap-3 text-center py-6">
-            <span className="material-symbols-outlined text-[32px] text-[#b3261e]">cloud_off</span>
-            <p className="font-body-sm text-[#3e4a39]">सूट के हिस्से लोड नहीं हो सके।</p>
+          <div
+            role="alert"
+            className="flex flex-col items-center gap-3 text-center py-6"
+          >
+            <span className="material-symbols-outlined text-[32px] text-[#b3261e]">
+              cloud_off
+            </span>
+            <p className="font-body-sm text-[#3e4a39]">
+              सूट के हिस्से लोड नहीं हो सके।
+            </p>
             <button
               type="button"
               onClick={retry}
@@ -173,7 +200,9 @@ function SuitPartsSection({ suitId }) {
         )}
 
         {status === "empty" && (
-          <p className="font-body-sm text-[#3e4a39] py-4">इस सूट के हिस्से अभी उपलब्ध नहीं हैं।</p>
+          <p className="font-body-sm text-[#3e4a39] py-4">
+            इस सूट के हिस्से अभी उपलब्ध नहीं हैं।
+          </p>
         )}
 
         {status === "success" && (
@@ -183,8 +212,15 @@ function SuitPartsSection({ suitId }) {
                 <button
                   type="button"
                   disabled={!part.image}
-                  onClick={() => part.image && setZoom({ image: part.image, name: part.name })}
-                  aria-label={part.name ? `${part.name} बड़ा करके देखें` : "बड़ा करके देखें"}
+                  onClick={() =>
+                    part.image &&
+                    setZoom({ image: part.image, name: part.name })
+                  }
+                  aria-label={
+                    part.name
+                      ? `${part.name} बड़ा करके देखें`
+                      : "बड़ा करके देखें"
+                  }
                   className="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-[#dcf5d6] border border-[#bdcbb5]/40 enabled:cursor-zoom-in"
                 >
                   {part.image ? (
@@ -193,7 +229,9 @@ function SuitPartsSection({ suitId }) {
                       src={part.image}
                       alt={part.name || "सूट का हिस्सा"}
                       loading="lazy"
-                      onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+                      onError={(e) =>
+                        (e.currentTarget.style.visibility = "hidden")
+                      }
                     />
                   ) : (
                     <span className="material-symbols-outlined text-[40px] text-[#48624b]/50 absolute inset-0 flex items-center justify-center">
@@ -203,8 +241,16 @@ function SuitPartsSection({ suitId }) {
                 </button>
                 {(part.name || part.colorName) && (
                   <figcaption className="px-1">
-                    {part.name && <span className="block font-label-md text-[#0c200d] font-semibold">{part.name}</span>}
-                    {part.colorName && <span className="block font-label-sm text-[#48624b] text-xs">{part.colorName}</span>}
+                    {part.name && (
+                      <span className="block font-label-md text-[#0c200d] font-semibold">
+                        {part.name}
+                      </span>
+                    )}
+                    {part.colorName && (
+                      <span className="block font-label-sm text-[#48624b] text-xs">
+                        {part.colorName}
+                      </span>
+                    )}
                   </figcaption>
                 )}
               </figure>
@@ -240,14 +286,17 @@ function SuitPartsSection({ suitId }) {
 }
 
 function MatchingSection({ category, productId, parentName }) {
-  const { items, status, error, retry } = useMatchingProducts(category, productId);
+  const { items, status, error, retry } = useMatchingProducts(
+    category,
+    productId,
+  );
   const [zoom, setZoom] = useState(null); // matching item shown full-size
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-12 lg:py-16 w-full">
       <div className="flex flex-col gap-1 mb-8">
         <h2 className="font-headline-lg text-[#0c200d] font-bold text-[24px] sm:text-[30px]">
-          इसके साथ मैचिंग
+          मैचिंग कुर्ती अन्य रंग में
         </h2>
         <p className="font-body-md text-[#3e4a39] text-sm sm:text-base">
           इस {labelFor(category)} के साथ जोड़ी जाने वाली मैचिंग चीज़ें
@@ -267,9 +316,17 @@ function MatchingSection({ category, productId, parentName }) {
           role="alert"
           className="flex flex-col items-center gap-3 text-center p-8 rounded-2xl bg-white border border-[#bdcbb5]/40"
         >
-          <span className="material-symbols-outlined text-[32px] text-[#b3261e]">cloud_off</span>
-          <p className="font-body-sm text-[#3e4a39]">मैचिंग उत्पाद लोड नहीं हो सके।</p>
-          {error?.message && <p className="font-body-sm text-xs text-[#48624b]">{error.message}</p>}
+          <span className="material-symbols-outlined text-[32px] text-[#b3261e]">
+            cloud_off
+          </span>
+          <p className="font-body-sm text-[#3e4a39]">
+            मैचिंग उत्पाद लोड नहीं हो सके।
+          </p>
+          {error?.message && (
+            <p className="font-body-sm text-xs text-[#48624b]">
+              {error.message}
+            </p>
+          )}
           <button
             type="button"
             onClick={retry}
@@ -282,7 +339,9 @@ function MatchingSection({ category, productId, parentName }) {
 
       {status === "empty" && (
         <div className="flex flex-col items-center gap-2 text-center p-8 rounded-2xl bg-white border border-[#bdcbb5]/40">
-          <span className="material-symbols-outlined text-[36px] text-[#48624b]">inventory_2</span>
+          <span className="material-symbols-outlined text-[36px] text-[#48624b]">
+            inventory_2
+          </span>
           <p className="font-body-sm text-[#3e4a39]">
             इस {labelFor(category)} के लिए अभी कोई मैचिंग उत्पाद नहीं जुड़ा है।
           </p>
@@ -292,7 +351,12 @@ function MatchingSection({ category, productId, parentName }) {
       {status === "success" && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {items.map((p) => (
-            <MatchingCard key={p.id} product={p} parentName={parentName} onZoom={setZoom} />
+            <MatchingCard
+              key={p.id}
+              product={p}
+              parentName={parentName}
+              onZoom={setZoom}
+            />
           ))}
         </div>
       )}
@@ -336,7 +400,11 @@ export const GarmentDetailScreen = ({
   const category = categoryProp ?? garment?.category;
   const productId = productIdProp ?? garment?.id;
 
-  const { product, status, error, retry } = useProduct(category, productId, garment);
+  const { product, status, error, retry } = useProduct(
+    category,
+    productId,
+    garment,
+  );
 
   const [activeImage, setActiveImage] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -356,9 +424,15 @@ export const GarmentDetailScreen = ({
   if (status === "error" || !product) {
     return (
       <div className="max-w-xl mx-auto px-6 py-24 text-center flex flex-col items-center gap-3">
-        <span className="material-symbols-outlined text-[52px] text-[#b3261e]">cloud_off</span>
-        <h2 className="font-headline-md text-[#0c200d] font-bold text-[22px]">विवरण लोड नहीं हो सका</h2>
-        <p className="font-body-md text-[#3e4a39]">{error?.message || "कृपया पुनः प्रयास करें।"}</p>
+        <span className="material-symbols-outlined text-[52px] text-[#b3261e]">
+          cloud_off
+        </span>
+        <h2 className="font-headline-md text-[#0c200d] font-bold text-[22px]">
+          विवरण लोड नहीं हो सका
+        </h2>
+        <p className="font-body-md text-[#3e4a39]">
+          {error?.message || "कृपया पुनः प्रयास करें।"}
+        </p>
         <div className="flex gap-3 mt-3">
           <button
             type="button"
@@ -382,7 +456,9 @@ export const GarmentDetailScreen = ({
   const colors = product.colors || [];
   const mainColor = colors[0];
   // all colours this product comes in (availableColor from the backend); fall back to its own colour
-  const shownColors = product.availableColors?.length ? product.availableColors : colors;
+  const shownColors = product.availableColors?.length
+    ? product.availableColors
+    : colors;
   const displayImage = gallery[activeImage] || gallery[0];
 
   const specs = [
@@ -392,7 +468,7 @@ export const GarmentDetailScreen = ({
   ].filter((s) => s.value);
 
   const whatsappText = encodeURIComponent(
-    `नमस्ते, मुझे '${product.name}'${mainColor ? ` (${mainColor.name})` : ""} के विषय में विस्तृत जानकारी चाहिए।`
+    `नमस्ते, मुझे '${product.name}'${mainColor ? ` (${mainColor.name})` : ""} के विषय में विस्तृत जानकारी चाहिए।`,
   );
 
   return (
@@ -400,15 +476,23 @@ export const GarmentDetailScreen = ({
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 pt-6 pb-2 w-full">
         <nav className="flex items-center gap-2 text-[#3e4a39] font-label-md text-xs sm:text-sm">
-          <button onClick={onNavigateHome} className="hover:text-[#006c00] transition-colors cursor-pointer">
+          <button
+            onClick={onNavigateHome}
+            className="hover:text-[#006c00] transition-colors cursor-pointer"
+          >
             होम
           </button>
           <span className="text-[#bdcbb5]">/</span>
-          <button onClick={onNavigateCollection} className="hover:text-[#006c00] transition-colors cursor-pointer">
+          <button
+            onClick={onNavigateCollection}
+            className="hover:text-[#006c00] transition-colors cursor-pointer"
+          >
             संग्रह
           </button>
           <span className="text-[#bdcbb5]">/</span>
-          <span className="text-[#006c00] font-semibold truncate max-w-[200px] sm:max-w-none">{product.name}</span>
+          <span className="text-[#006c00] font-semibold truncate max-w-[200px] sm:max-w-none">
+            {product.name}
+          </span>
         </nav>
       </div>
 
@@ -426,7 +510,9 @@ export const GarmentDetailScreen = ({
                   onError={(e) => (e.currentTarget.style.visibility = "hidden")}
                 />
               ) : (
-                <span className="material-symbols-outlined text-[64px] text-[#48624b]/50">image</span>
+                <span className="material-symbols-outlined text-[64px] text-[#48624b]/50">
+                  image
+                </span>
               )}
 
               {product.badge && (
@@ -445,7 +531,9 @@ export const GarmentDetailScreen = ({
                   onClick={() => setZoomOpen(true)}
                   className="absolute bottom-4 right-4 bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-md flex items-center gap-1.5 text-[#0c200d] hover:text-[#006c00] hover:bg-[#e1fbdc] transition-all font-label-md text-xs sm:text-sm font-semibold cursor-pointer border border-[#bdcbb5]/40"
                 >
-                  <span className="material-symbols-outlined text-[18px]">loupe</span>
+                  <span className="material-symbols-outlined text-[18px]">
+                    loupe
+                  </span>
                   <span>बड़ा करके देखें</span>
                 </button>
               )}
@@ -464,7 +552,12 @@ export const GarmentDetailScreen = ({
                         : "opacity-70 hover:opacity-100 border-[#bdcbb5]/40"
                     }`}
                   >
-                    <img className="w-full h-full object-cover rounded-lg" alt="" src={src} loading="lazy" />
+                    <img
+                      className="w-full h-full object-cover rounded-lg"
+                      alt=""
+                      src={src}
+                      loading="lazy"
+                    />
                   </button>
                 ))}
               </div>
@@ -480,12 +573,18 @@ export const GarmentDetailScreen = ({
               <h1 className="font-headline-lg text-[#0c200d] font-bold text-[26px] sm:text-[32px] mt-1">
                 {product.name}
               </h1>
-              {product.fabric && <p className="font-body-md text-[#48624b] text-[15px]">{product.fabric}</p>}
+              {product.fabric && (
+                <p className="font-body-md text-[#48624b] text-[15px]">
+                  {product.fabric}
+                </p>
+              )}
             </div>
 
             {shownColors.length > 0 && (
               <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-3">
-                <span className="font-label-sm text-[#48624b] font-semibold">उपलब्ध रंग</span>
+                <span className="font-label-sm text-[#48624b] font-semibold">
+                  उपलब्ध रंग
+                </span>
                 <div className="flex flex-wrap items-center gap-2.5">
                   {shownColors.map((c) => (
                     <span
@@ -507,7 +606,9 @@ export const GarmentDetailScreen = ({
 
             <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-4">
               <h3 className="font-headline-sm text-[#0c200d] font-bold text-[18px] flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#006c00] text-[20px]">texture</span>
+                <span className="material-symbols-outlined text-[#006c00] text-[20px]">
+                  texture
+                </span>
                 <span>कपड़े का विवरण</span>
               </h3>
 
@@ -520,9 +621,16 @@ export const GarmentDetailScreen = ({
               {specs.length > 0 && (
                 <dl className="grid grid-cols-2 gap-3">
                   {specs.map((s) => (
-                    <div key={s.label} className="p-3 rounded-xl bg-[#f7fcf5] border border-[#bdcbb5]/30">
-                      <dt className="font-label-sm text-[#48624b] text-xs">{s.label}</dt>
-                      <dd className="font-body-md text-[#0c200d] font-semibold text-sm mt-0.5">{s.value}</dd>
+                    <div
+                      key={s.label}
+                      className="p-3 rounded-xl bg-[#f7fcf5] border border-[#bdcbb5]/30"
+                    >
+                      <dt className="font-label-sm text-[#48624b] text-xs">
+                        {s.label}
+                      </dt>
+                      <dd className="font-body-md text-[#0c200d] font-semibold text-sm mt-0.5">
+                        {s.value}
+                      </dd>
                     </div>
                   ))}
                 </dl>
@@ -530,10 +638,15 @@ export const GarmentDetailScreen = ({
 
               {Array.isArray(product.sizes) && product.sizes.length > 0 && (
                 <div>
-                  <span className="font-label-sm text-[#48624b] font-semibold block mb-1.5">उपलब्ध आकार</span>
+                  <span className="font-label-sm text-[#48624b] font-semibold block mb-1.5">
+                    उपलब्ध आकार
+                  </span>
                   <div className="flex flex-wrap gap-2">
                     {product.sizes.map((s) => (
-                      <span key={s} className="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#f0f9ed] text-[#2c3d28] border border-[#bdcbb5]/40">
+                      <span
+                        key={s}
+                        className="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#f0f9ed] text-[#2c3d28] border border-[#bdcbb5]/40"
+                      >
                         {s}
                       </span>
                     ))}
@@ -541,21 +654,24 @@ export const GarmentDetailScreen = ({
                 </div>
               )}
 
-              {Array.isArray(product.detailedPoints) && product.detailedPoints.length > 0 && (
-                <ul className="space-y-1.5 text-sm text-[#3e4a39]">
-                  {product.detailedPoints.map((pt, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="text-[#006c00] font-bold">•</span>
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {Array.isArray(product.detailedPoints) &&
+                product.detailedPoints.length > 0 && (
+                  <ul className="space-y-1.5 text-sm text-[#3e4a39]">
+                    {product.detailedPoints.map((pt, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="text-[#006c00] font-bold">•</span>
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
             </div>
 
             {/* Actions */}
             <div className="p-5 sm:p-6 rounded-2xl bg-white shadow-xs border border-[#bdcbb5]/40 flex flex-col gap-3.5">
-              <span className="font-label-sm text-[#48624b] font-semibold">व्यक्तिगत परामर्श एवं दुकान सेवा</span>
+              <span className="font-label-sm text-[#48624b] font-semibold">
+                व्यक्तिगत परामर्श एवं दुकान सेवा
+              </span>
 
               <a
                 className="w-full bg-[#006c00] hover:bg-[#008800] text-white py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 font-label-lg font-semibold transition-all shadow-sm active:scale-[0.98]"
@@ -563,15 +679,23 @@ export const GarmentDetailScreen = ({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <span className="material-symbols-outlined text-[22px]">chat</span>
+                <span className="material-symbols-outlined text-[22px]">
+                  chat
+                </span>
                 <span>व्हाट्सएप पर पूछताछ करें</span>
               </a>
 
               <button
-                onClick={() => onOpenBookingModal?.(`${product.name}${mainColor ? ` (${mainColor.name})` : ""}`)}
+                onClick={() =>
+                  onOpenBookingModal?.(
+                    `${product.name}${mainColor ? ` (${mainColor.name})` : ""}`,
+                  )
+                }
                 className="w-full bg-[#dcf5d6] hover:bg-[#b8f0c2] text-[#0c200d] py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 font-label-lg font-semibold transition-all active:scale-[0.98]"
               >
-                <span className="material-symbols-outlined text-[20px] text-[#006c00]">storefront</span>
+                <span className="material-symbols-outlined text-[20px] text-[#006c00]">
+                  storefront
+                </span>
                 <span>दुकान पर आएं</span>
               </button>
             </div>
@@ -583,7 +707,11 @@ export const GarmentDetailScreen = ({
       {category === "suits" && <SuitPartsSection suitId={productId} />}
 
       {/* Matching products */}
-      <MatchingSection category={category} productId={productId} parentName={product.name} />
+      <MatchingSection
+        category={category}
+        productId={productId}
+        parentName={product.name}
+      />
 
       {/* Image zoom */}
       {zoomOpen && displayImage && (

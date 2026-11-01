@@ -73,29 +73,29 @@ export const CollectionScreen = ({
   };
 
   // getting screenwidth
-  useEffect(() => {
-    const onResize = () => setScreenWidth(window.innerWidth);
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  // useEffect(() => {
+  //   const onResize = () => setScreenWidth(window.innerWidth);
+  //   onResize();
+  //   window.addEventListener("resize", onResize);
+  //   return () => window.removeEventListener("resize", onResize);
+  // }, []);
 
   //applying changes when screenwidth is 540px
-  useEffect(() => {
-    console.log(screenWidth);
-    if (screenWidth <= 540 && !isWidthSet) {
-      setOpenColorOption(true);
-      setDisplayDropDownAndUpIcons(false);
-      setIsWidthSet(() => true);
-      // console.log(screenWidth);
-    }
+  // useEffect(() => {
+  //   console.log(screenWidth);
+  //   if (screenWidth <= 540 && !isWidthSet) {
+  //     setOpenColorOption(true);
+  //     setDisplayDropDownAndUpIcons(false);
+  //     setIsWidthSet(() => true);
+  //     // console.log(screenWidth);
+  //   }
 
-    if (screenWidth > 540 && isWidthSet) {
-      setOpenColorOption(() => false);
-      setDisplayDropDownAndUpIcons(() => true);
-      setIsWidthSet(() => false);
-    }
-  }, [screenWidth, isWidthSet]);
+  //   if (screenWidth > 540 && isWidthSet) {
+  //     setOpenColorOption(() => false);
+  //     setDisplayDropDownAndUpIcons(() => true);
+  //     setIsWidthSet(() => false);
+  //   }
+  // }, [screenWidth, isWidthSet]);
 
   // Modal state
   const [selectedShowcaseProduct, setSelectedShowcaseProduct] = useState(null);
@@ -147,7 +147,7 @@ export const CollectionScreen = ({
       </section>
 
       {/* Interactive Filter & Archive Search Bar */}
-      <section className="sticky forsmallscreen:flex forsmallscreen:flex-row forsmallscreen:item-start top-16 lg:top-20 z-40 w-full bg-white/95 backdrop-blur-md py-4 sm:py-5 shadow-xs border-b border-[#bdcbb5]/30">
+      <section className="sticky flex flex-row item-start top-16 lg:top-20 z-40 w-full bg-white/95 backdrop-blur-md py-4 sm:py-5 shadow-xs border-b border-[#bdcbb5]/30">
         <div className="max-w-7xl sm:ml-[6px] md:ml-[32px] mr-auto px-6 sm:px-6 lg:px-12 flex flex-col gap-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
@@ -284,19 +284,16 @@ export const CollectionScreen = ({
               />
             </div>
           )}
-          <div></div>
         </div>
-        {displayDropDownAndUpIcons && (
-          <div className="flex flex-col justify-end mr-[40px] mb-[15px] md:mr-[74px] md:mb-[20px]">
-            <button onClick={() => setOpenColorOption((e) => !e)}>
-              {openColorOption ? (
-                <ChevronUp size={22} />
-              ) : (
-                <ChevronDown size={22} />
-              )}
-            </button>
-          </div>
-        )}
+        <div className="flex flex-col justify-end mr-[10px] md:mr-[74px] md:mb-[20px]">
+          <button onClick={() => setOpenColorOption((e) => !e)}>
+            {openColorOption ? (
+              <ChevronUp size={22} />
+            ) : (
+              <ChevronDown size={22} />
+            )}
+          </button>
+        </div>
       </section>
 
       {/* Garments Lookbook Grid */}
